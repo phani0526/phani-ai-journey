@@ -1,0 +1,14 @@
+---
+/**
+ * Editorial callouts (ARCHITECTURE.md 7.3, 13.4). Use in MDX:
+ *   <Callout type="asof" date="2026-11">…</Callout>
+ *   <Callout type="disputed">…</Callout>
+ */
+interface Props { type?: 'note' | 'asof' | 'speculative' | 'disputed'; date?: string; label?: string; }
+const { type = 'note', date, label } = Astro.props;
+const labels = { note: 'Note', asof: `As of ${date ?? '(date required)'}`, speculative: 'Speculative', disputed: 'Disputed' };
+---
+<aside class={`callout callout-${type}`} role="note">
+  <span class="callout-label">{label ?? labels[type]}</span>
+  <slot />
+</aside>

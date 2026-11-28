@@ -24,8 +24,8 @@ problem: >-
   Recurrent sequence models were slow to train because computation was
   sequential across time steps.
 contribution: >-
-  An encoder-decoder architecture built entirely on attention, reaching
-  state-of-the-art machine translation results with far more parallel training.
+  An encoder-decoder architecture built entirely on attention, which beat
+  the best published machine translation results of 2017 while training far more in parallel.
 topics: [deep-learning, nlp, llms]
 editorial:
   status: draft

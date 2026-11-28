@@ -9,7 +9,7 @@ import { z } from 'astro/zod';
 import {
   TOPICS, ERAS, LANES, EDITORIAL_STATUSES, CONFIDENCE, CONCEPT_KINDS,
   EVENT_CATEGORIES, ORGANIZATION_KINDS, SOURCE_TYPES, SOURCE_RELIABILITY,
-  DATE_PRECISION, EDGE_TYPES,
+  DATE_PRECISION, EDGE_TYPES, TOOL_KINDS, TOOL_LIFECYCLE, VOLATILITY,
 } from './data/vocab';
 
 // ---------- shared building blocks ----------
@@ -36,7 +36,7 @@ const citation = z.object({
 /** Typed reference to any entity: "<singular-type>/<id>", e.g. "concept/transformer". */
 const entityRef = z
   .string()
-  .regex(/^(concept|event|person|paper|organization|quote|topic)\/[a-z0-9-]+$/, {
+  .regex(/^(concept|event|person|paper|organization|quote|topic|tool)\/[a-z0-9-]+$/, {
     message: 'Entity references look like "concept/transformer" or "person/alan-turing"',
   });
 
@@ -56,6 +56,7 @@ const editorial = z.object({
   updated: isoDate.optional(),
   lastReviewed: isoDate.nullish(),
   reviewBy: isoDate.nullish(),
+  volatility: z.enum(Object.keys(VOLATILITY) as [keyof typeof VOLATILITY, ...(keyof typeof VOLATILITY)[]]).default('stable'),
   changelog: z.array(z.object({ date: isoDate, note: z.string() })).default([]),
 });
 
@@ -67,6 +68,8 @@ const base = {
   editorial,
   sources: z.array(citation).default([]),
   relations: z.array(edge).default([]),
+  /** Coverage tier (ARCHITECTURE.md 13.1). */
+  depth: z.enum(['stub', 'standard', 'full']).default('standard'),
 };
 
 /**
@@ -98,7 +101,6 @@ const concepts = defineCollection({
       kind: z.enum(CONCEPT_KINDS),
       primaryTopic: topic,
       aliases: z.array(z.string()).default([]),
-      depth: z.enum(['stub', 'standard', 'full']).default('standard'),
       levels: z.array(z.enum(['beginner', 'intermediate', 'advanced'])).default(['beginner']),
       introducedIn: z.union([reference('papers'), reference('events')]).optional(),
       dependsOn: z.array(reference('concepts')).default([]),
@@ -227,14 +229,40 @@ const quotes = defineCollection({
     }),
 });
 
+/** Area hubs (ARCHITECTURE.md 13.3): areas, and subareas with a parent. */
 const topics = defineCollection({
   loader: md('topics'),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
     order: z.number().default(100),
+    level: z.enum(['area', 'subarea']).default('area'),
+    parent: reference('topics').optional(),
+    icon: z.string().optional(),
+    startHere: z.array(reference('concepts')).default([]),
+    openQuestions: z.array(z.string()).default([]),
+    related: z.array(reference('topics')).default([]),
     editorial,
   }),
+});
+
+/** Software, frameworks and platforms (ARCHITECTURE.md 13.2). */
+const tools = defineCollection({
+  loader: md('tools'),
+  schema: z
+    .object({
+      ...base,
+      kind: z.enum(TOOL_KINDS),
+      developer: z.array(reference('organizations')).default([]),
+      steward: reference('organizations').optional(),
+      firstReleased: historicalDate.optional(),
+      license: z.string().optional(),
+      lifecycle: z.enum(TOOL_LIFECYCLE).default('active'),
+      links: z.object({ website: z.url().optional(), repo: z.url().optional(), docs: z.url().optional() }).default({}),
+      implements: z.array(reference('concepts')).default([]),
+      builtOn: z.array(reference('tools')).default([]),
+    })
+    .superRefine(publishRules),
 });
 
 /** Shared bibliography: one record per book, article, archive or site. */
@@ -247,10 +275,11 @@ const sources = defineCollection({
     year: z.number().int().optional(),
     publisher: z.string().optional(),
     url: z.url().nullish(),
+    archived: z.url().nullish(), // Wayback Machine copy, against link rot
     reliability: z.enum(SOURCE_RELIABILITY),
     note: z.string().optional(),
   }),
 });
 
-export const collections = { concepts, events, people, papers, organizations, quotes, topics, sources };
+export const collections = { concepts, events, people, papers, organizations, quotes, topics, tools, sources };
 

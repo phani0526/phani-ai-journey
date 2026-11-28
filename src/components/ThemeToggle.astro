@@ -1,0 +1,28 @@
+---
+/** Cycles system → light → dark. Works without JS (falls back to system theme). */
+---
+<button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Colour theme: system">
+  <span data-theme-label>Auto</span>
+</button>
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    const order = ['system', 'light', 'dark'];
+    const names = { system: 'Auto', light: 'Light', dark: 'Dark' };
+    const get = () => { try { return localStorage.getItem('theme') || 'system'; } catch { return 'system'; } };
+    const apply = (mode) => {
+      if (mode === 'system') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', mode);
+      btn.querySelector('[data-theme-label]').textContent = names[mode];
+      btn.setAttribute('aria-label', 'Colour theme: ' + names[mode] + '. Click to change.');
+    };
+    apply(get());
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const next = order[(order.indexOf(get()) + 1) % order.length];
+      try { localStorage.setItem('theme', next); } catch {}
+      apply(next);
+    });
+  })();
+</script>

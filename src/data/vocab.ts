@@ -29,6 +29,45 @@ export const TOPICS = [
   'agi-and-future',
 ] as const;
 
+/**
+ * Area families group the 21 areas for colour and layout on the area map.
+ * Colour is a secondary cue only: every family is also named in text.
+ */
+export const AREA_FAMILIES = {
+  foundations: { label: 'Foundations', areas: ['foundations', 'mind-and-brain'] },
+  reasoning: { label: 'Reasoning & knowledge', areas: ['classical-ai', 'probabilistic-ai'] },
+  learning: { label: 'Learning', areas: ['machine-learning', 'deep-learning', 'reinforcement-learning'] },
+  perception: { label: 'Language, perception & action', areas: ['nlp', 'computer-vision', 'speech-and-audio', 'robotics'] },
+  generative: { label: 'Generative systems & agents', areas: ['generative-ai', 'llms', 'agentic-ai'] },
+  systems: { label: 'Data & infrastructure', areas: ['data-and-evaluation', 'infrastructure'] },
+  society: { label: 'Safety, security & society', areas: ['security', 'safety-and-alignment', 'ethics-and-society', 'policy'] },
+  future: { label: 'The future', areas: ['agi-and-future'] },
+} as const satisfies Record<string, { label: string; areas: readonly (typeof TOPICS)[number][] }>;
+export type AreaFamily = keyof typeof AREA_FAMILIES;
+export function familyOf(area: string): AreaFamily {
+  for (const [fam, def] of Object.entries(AREA_FAMILIES)) if ((def.areas as readonly string[]).includes(area)) return fam as AreaFamily;
+  return 'foundations';
+}
+
+/**
+ * Display years for eras. Boundaries are conventions and are contested.
+ * `row` places eras on the history ribbon: 0 = dominant approach, 1 = parallel
+ * threads, 2 = funding and confidence downturns (the AI winters).
+ */
+export const ERA_SPANS: Record<(typeof ERAS)[number], { row: number; short: string; label: string; from: number; to?: number }> = {
+  precursors: { row: 0, short: 'Precursors', label: 'Precursors', from: 1840, to: 1940 },
+  foundations: { row: 0, short: 'Foundations', label: 'Foundations', from: 1940, to: 1956 },
+  'early-ai': { row: 0, short: 'Early AI', label: 'Early AI', from: 1956, to: 1974 },
+  'first-winter': { row: 2, short: 'Winter I', label: 'First AI winter', from: 1974, to: 1980 },
+  'expert-systems': { row: 0, short: 'Expert sys.', label: 'Expert systems', from: 1980, to: 1987 },
+  'second-winter': { row: 2, short: 'Winter II', label: 'Second AI winter', from: 1987, to: 1993 },
+  'statistical-ml': { row: 1, short: 'Statistical ML', label: 'Statistical machine learning', from: 1990, to: 2011 },
+  'deep-learning': { row: 0, short: 'Deep learning', label: 'Deep learning', from: 2012, to: 2017 },
+  'transformer-era': { row: 0, short: 'Transformers', label: 'Transformers', from: 2017, to: 2022 },
+  'generative-era': { row: 0, short: 'Generative', label: 'Generative AI', from: 2022 },
+  'agentic-era': { row: 1, short: 'Agents', label: 'Agents', from: 2024 },
+};
+
 export const ERAS = [
   'precursors',
   'foundations',
@@ -105,6 +144,32 @@ export const ORGANIZATION_KINDS = [
   'funder',
 ] as const;
 
+export const TOOL_KINDS = [
+  'framework',
+  'library',
+  'platform',
+  'language',
+  'runtime',
+  'compiler',
+  'service',
+  'protocol-sdk',
+  'dataset-hub',
+] as const;
+
+export const TOOL_LIFECYCLE = ['active', 'maintenance', 'deprecated', 'archived'] as const;
+
+/**
+ * How fast an entity's facts change (ARCHITECTURE.md 13.4). Drives the default
+ * review interval when editorial.reviewBy is not set.
+ */
+export const VOLATILITY = {
+  timeless: { months: 36 },
+  stable: { months: 24 },
+  evolving: { months: 12 },
+  volatile: { months: 6 },
+} as const;
+export type Volatility = keyof typeof VOLATILITY;
+
 export const SOURCE_TYPES = [
   'book',
   'article',
@@ -134,6 +199,7 @@ export const ENTITY_COLLECTIONS = [
   'organizations',
   'quotes',
   'topics',
+  'tools',
 ] as const;
 export type EntityCollection = (typeof ENTITY_COLLECTIONS)[number];
 
@@ -164,6 +230,9 @@ export const EDGE_TYPES = {
   related_to: { label: 'related to', inverse: 'related to', symmetric: true },
   said_by: { label: 'said by', inverse: 'quotations' },
   quote_about: { label: 'about', inverse: 'quotations about this' },
+  implements: { label: 'implements', inverse: 'implemented by' },
+  built_on: { label: 'built on', inverse: 'used by' },
+  subarea_of: { label: 'part of area', inverse: 'subareas' },
 } as const satisfies Record<
   string,
   { label: string; inverse: string; symmetric?: boolean; needsSource?: boolean }

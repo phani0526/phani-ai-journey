@@ -1,0 +1,69 @@
+---
+/**
+ * The eras of AI on one axis, with overlaps shown on separate rows: AI did
+ * not develop in a single line. Era boundaries are conventions.
+ */
+import { ERA_SPANS } from '../data/vocab';
+import { url } from '../lib/url';
+
+interface Props { from?: number; to?: number; link?: boolean; }
+const now = new Date().getFullYear();
+const { from = 1940, to = now + 4, link = false } = Astro.props;
+const span = to - from;
+const eras = Object.entries(ERA_SPANS)
+  .filter(([, e]) => (e.to ?? now) > from)
+  .map(([id, e]) => ({ id, ...e, start: Math.max(e.from, from), end: e.to ?? to, open: e.to === undefined }));
+// Rows come from ERA_SPANS: overlapping threads sit on separate rows.
+const placed = eras;
+const rowCount = Math.max(...eras.map((e) => e.row)) + 1;
+// Piecewise scale: recent decades are crowded with events, so years after
+// `zoomFrom` are drawn `zoom` times wider. The caption says so.
+const zoomFrom = 2000, zoom = 3.5;
+const pos = (y: number) => (y <= zoomFrom ? y - from : zoomFrom - from + (y - zoomFrom) * zoom);
+const pct = (y: number) => (pos(y) / pos(to)) * 100;
+const ticks = Array.from({ length: Math.floor(span / 10) + 1 }, (_, i) => Math.ceil(from / 10) * 10 + i * 10).filter((y) => y <= to);
+---
+<figure class="ribbon">
+  <div class="ribbon-track" style={`--rows:${rowCount}`} aria-hidden="true">
+    {placed.map((e) => (
+      <div class:list={['ribbon-era', `row-${e.row}`, { open: e.open }]} style={`margin-left:${pct(e.start)}%;width:${pct(e.end) - pct(e.start)}%;grid-row:${e.row + 1}`} title={`${e.label}, ${e.from}–${e.to ?? 'present'}`}>
+        <span>{e.short}</span>
+      </div>
+    ))}
+    <div class="ribbon-now" style={`left:${pct(now)}%`}><span>now</span></div>
+  </div>
+  <div class="ribbon-axis" aria-hidden="true">
+    {ticks.map((y) => <span style={`left:${pct(y)}%`}>{y}</span>)}
+  </div>
+  <ol class="ribbon-list">
+    {placed.map((e) => (
+      <li>
+        <span class="yrs">{e.from}–{e.to ?? ''}</span>
+        {link ? <a href={url(`/history/#era-${e.id}`)}>{e.label}</a> : e.label}
+      </li>
+    ))}
+  </ol>
+  <figcaption>Eras overlap, and their boundaries are conventions historians still debate. The dashed lower row marks the “AI winters”, when funding and confidence fell. Years after {zoomFrom} are drawn wider.</figcaption>
+</figure>
+
+<style>
+  .ribbon { margin: 0; }
+  .ribbon-track { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--rows), 2.1rem); row-gap: 6px; padding-block: 6px; }
+  .ribbon-era { grid-column: 1; justify-self: start; height: 2.1rem; min-width: 0; display: flex; align-items: center; padding-inline: 8px; border-radius: 4px; background: var(--surface); border: 1px solid var(--rule-strong); overflow: visible; }
+  .ribbon-era span { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.02em; white-space: nowrap; color: var(--ink-2); }
+  .ribbon-era.open { border-right: 0; border-radius: 4px 0 0 4px; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent); mask-image: linear-gradient(to right, #000 75%, transparent); }
+  .ribbon-era.row-2 { background: var(--surface-2); border-style: dashed; }
+  .ribbon-now { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--signal); }
+  .ribbon-now span { position: absolute; top: -1.1rem; left: -1rem; font: 500 0.6875rem var(--font-mono); color: var(--signal); text-transform: uppercase; letter-spacing: .06em; }
+  .ribbon-axis { position: relative; height: 1.5rem; border-top: 1px solid var(--rule-strong); margin-top: 4px; }
+  .ribbon-axis span { position: absolute; transform: translateX(-50%); top: 4px; font: 0.6875rem var(--font-mono); color: var(--ink-3); }
+  .ribbon-axis span:first-child { transform: none; }
+  .ribbon-list { display: none; list-style: none; margin: 0; padding: 0; }
+  figcaption { margin-top: var(--s-3); font-size: var(--step--2); color: var(--ink-3); font-family: var(--font-mono); }
+  @media (max-width: 48rem) {
+    .ribbon-track, .ribbon-axis { display: none; }
+    .ribbon-list { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+    .ribbon-list li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--step--1); }
+    .ribbon-list .yrs { font: var(--step--2) var(--font-mono); color: var(--ink-3); padding-top: 2px; }
+  }
+</style>

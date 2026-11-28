@@ -20,6 +20,7 @@ export const ROUTES = {
   organization: 'organizations',
   quote: 'quotes',
   topic: 'topics',
+  tool: 'tools',
 } as const;
 export type EntityType = keyof typeof ROUTES;
 

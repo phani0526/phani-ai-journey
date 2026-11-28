@@ -1,0 +1,34 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import EntityCard from '../components/EntityCard.astro';
+import { visible } from '../lib/entities';
+import { familyOf, type EntityCollection } from '../data/vocab';
+import { COLLECTION_TO_TYPE } from '../lib/url';
+import { t } from '../i18n/en';
+
+interface Props { collection: Exclude<EntityCollection, 'topics' | 'quotes'>; }
+const { collection } = Astro.props;
+const meta = t.directories[collection];
+const entries = (await visible(collection)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const type = COLLECTION_TO_TYPE[collection];
+---
+<BaseLayout title={meta.title} description={meta.intro}>
+  <header class="entity-head">
+    <p class="eyebrow">Directory</p>
+    <h1>{meta.title}</h1>
+    <p class="lede">{meta.intro}</p>
+  </header>
+  {entries.length === 0
+    ? <p class="placeholder">{t.empty}</p>
+    : (
+      <ul class="cards">
+        {entries.map((e) => {
+          const d = e.data as any;
+          const area = d.primaryTopic ?? d.topics?.[0];
+          return <EntityCard entityRef={`${type}/${e.id}`} title={d.title} summary={d.summary}
+            family={area ? familyOf(area) : undefined}
+            tags={d.editorial.status === 'published' ? [] : [d.editorial.status]} />;
+        })}
+      </ul>
+    )}
+</BaseLayout>

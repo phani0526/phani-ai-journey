@@ -97,6 +97,7 @@ Two independent axes.
 | Person | `people` | Yes | Yes | |
 | Paper | `papers` | Yes | Yes | Also usable as a citation source |
 | Organization | `organizations` | Yes | Yes | `kind`: `university`, `lab`, `company`, `government`, `nonprofit`, `community` |
+| Tool | `tools` | Yes | Yes | Software, frameworks and platforms such as PyTorch (added in section 13.2) |
 | Model | `models` | Short | Stage 4+ | Specific trained systems (AlexNet, GPT-2, AlphaGo). Until then, use `concept` with `kind: model-family` |
 | Quote | `quotes` | Short | Yes (small) | Strict verification rules (2.7) |
 | Source | `sources` | No (data) | Yes | Books, articles, archives, websites, interviews |
@@ -655,6 +656,102 @@ Implementation notes for the skeleton:
 - Section 9.5's `src/data/vocab/` YAML became a typed TypeScript module, `src/data/vocab.ts`, so the vocabularies are type-checked and imported directly by the schemas.
 - `paths` and `dispatches` collections are not created yet; they arrive with Stages 4 and later.
 - `/graph.json` is emitted on every build, which also validates every edge in the content set, drafts included.
+
+## 13. Expanded vision: an encyclopedia of AI built to last (added 2026-11-28)
+
+The project owner widened the ambition: a Wikipedia-scale encyclopedia of AI covering every historical event, AI and ML concept and standard tool (PyTorch and similar), with every concept linked to the papers behind it. It should have a hub page for each area of AI, work as a learning resource, and still be relevant in 5 to 10 years. The owner's image for it: "a futuristic AI from 2035 teaching humans all about AI from 1950 till today". This section folds that in. The core architecture (sections 4 to 9) does not change. It gains one entity type, a richer topic model and a set of durability rules.
+
+### 13.1 Scale: breadth through tiers, not through lowering the bar
+
+Wikipedia reaches its breadth with hundreds of thousands of editors. This project has one editor plus AI assistance, so the fact-checking bar has to stay where it is. What changes is how *depth* scales:
+
+| Tier (`depth`) | What it contains | Bar for publication |
+|---|---|---|
+| `stub` | One-paragraph definition, its links in the graph, at least one source | Definition checked against the source |
+| `standard` | Full concept/event/person/paper template at beginner and intermediate levels | All claims cited |
+| `full` | All levels, visuals, maths, misconceptions, further reading | Second review pass |
+
+Every concept, tool, person and paper can enter the graph early as a stub, so the *map* covers the whole field long before the *territory* is filled in. Learning paths and the minimum connected core (section 11) decide what gets promoted to `standard` and `full` first. The glossary is simply the list of stubs and summaries.
+
+**Pushback:** stubs created only to "complete" a list, with no definition or source, would make the site look like an AI-generated link farm. The schema already blocks publishing anything without a source. Stubs follow that rule like everything else.
+
+### 13.2 New entity type: Tool (software, frameworks, platforms)
+
+PyTorch, TensorFlow, JAX, CUDA, Hugging Face Transformers, scikit-learn, vector databases and agent frameworks are a different kind of thing from concepts. They are *implementations*: they have developers, releases, licences, a lifecycle and successors. They get their own collection, `tools`, at `/tools/<id>/`.
+
+```yaml
+# src/content/tools/pytorch.md
+title: PyTorch
+kind: framework            # framework | library | platform | language | runtime | compiler | service | protocol-sdk | dataset-hub
+summary: Open-source deep learning framework built around tensors and automatic differentiation.
+developer: [meta-ai]       # organizations
+steward: pytorch-foundation
+firstReleased: { start: "2016-09", precision: month }
+license: BSD-3-Clause
+lifecycle: active          # active | maintenance | deprecated | archived
+links: { website: https://pytorch.org, repo: https://github.com/pytorch/pytorch }
+implements: [automatic-differentiation, tensor]   # concepts it makes usable
+builtOn: [cuda]            # other tools
+volatility: evolving
+```
+
+Rules for tool pages, so they do not go stale:
+- **Explain what the tool is, why it exists, what ideas it implements and where it sits in history.** Do not write API tutorials: they go out of date with every release. Link to the official documentation for usage.
+- Version numbers, market share and "most popular" claims only appear inside dated `<AsOf>` blocks.
+- `lifecycle` and successor edges (`superseded`) let the site describe dead tools honestly. Theano, Caffe and Chainer are part of the history.
+
+New edges: `implements` (tool → concept, inverse "implemented by") and `built_on` (tool → tool, inverse "used by").
+
+### 13.3 Area hubs: one page for each area of AI
+
+The `topics` collection becomes the **area hub** system, with a two-level hierarchy:
+
+- **Areas** (`level: area`): the 21 domains in section 4.2.
+- **Subareas** (`level: subarea`, `parent: <area>`), added when an area grows. For example, deep-learning → architectures, training and optimisation, representation learning. Agentic AI → tool use, memory and context, planning, multi-agent systems, evaluation and operations.
+
+Every hub page follows one template:
+1. **What this area is**: a beginner-level explanation.
+2. **Why it matters** and how it relates to neighbouring areas.
+3. **Map of the area**: subareas and core concepts, drawn as a diagram from the graph.
+4. **Start here**: an ordered entry sequence (`startHere`), later a full learning path.
+5. **Core concepts** in prerequisite order. The build sorts them using `depends_on` edges.
+6. **History**: this area's timeline lane.
+7. **Key people, landmark papers, tools.**
+8. **Open questions**: what is unresolved, marked as such.
+
+Hub fields: `level`, `parent`, `startHere` (concept refs), `openQuestions` (strings), `related` (other areas).
+
+### 13.4 Durability rules: written to be read in 2035
+
+These become part of `docs/EDITORIAL.md` and, where possible, are enforced by the schema.
+
+1. **Volatility class on every entity** (`editorial.volatility`):
+
+   | Class | Examples | Default review interval |
+   |---|---|---|
+   | `timeless` | Mathematics, history, a person's past work, a published paper's content | 3 years |
+   | `stable` | Backpropagation, CNNs, the Transformer, RLHF as a technique | 2 years |
+   | `evolving` | Agent architectures, LLM training recipes, tools | 1 year |
+   | `volatile` | Leading models, benchmark records, prices, versions | 6 months; only inside dated `<AsOf>` blocks or dispatches |
+
+   If `reviewBy` is not set, the build works it out from `lastReviewed` plus the class interval.
+2. **Ideas before products.** Pages are about mechanisms and ideas. Specific models and products appear as dated examples ("GPT-3 (2020) showed..."), never as the subject of a concept definition.
+3. **No floating time words.** "Currently", "recently", "the latest", "state of the art", "today" and "modern" (when it means "now") are not allowed outside an `<AsOf date="...">` block. A lint script flags them. Text about current developments is written the way it will read in 2035: "In 2025, agent frameworks commonly..."
+4. **Explain the why and the how, not the numbers.** Parameter counts, compute and benchmark scores always carry dates and sources, and never carry the argument on their own.
+5. **History is written as history.** Each concept's historical section ends with a dated "where things stood" line instead of open-ended claims.
+6. **Durable infrastructure.** Content is plain Markdown and YAML in git, URLs are stable and type-based, and sources store an `archived` (Wayback Machine) link next to `url` against link rot. Astro is replaceable without touching content.
+7. **Open questions are first-class.** Speculation about AGI and the future goes in clearly labelled open-question or debate sections, with named positions and sources. It is never presented as prediction.
+
+### 13.5 The "AI from 2035" framing
+
+A reference that people cite cannot claim to know the future. A literal narrator from 2035 would also turn every unknown into fiction, which is exactly what the governance rules forbid. **Decision (owner, 2026-11-28): deliver the idea through design and voice, with no persona.** The site never claims to speak from the future:
+- **Design**: the interface feels like a calm research instrument from the near future. That means a precise grid, technical type, a signal-colour accent, graph and timeline visuals as primary navigation, and no stock "AI brain" imagery.
+- **Voice**: the timeless writing rules in 13.4. Explanations are written to be read long after they were written, with every time-bound claim dated.
+- **Optional**: a short framing line on the homepage and in learning paths ("a field guide to intelligence, 1950 onward") that sets the tone without fictional claims.
+
+### 13.6 Learning use
+
+This is already supported by layered depth (2.6), prerequisites (`depends_on`), learning paths and hub "Start here" sequences. Additions planned for later stages: a `level` filter across the site, "check your understanding" questions on full-depth concept pages, and client-side progress tracking keyed by entity ID (section 10).
 
 ---
 

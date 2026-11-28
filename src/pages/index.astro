@@ -1,20 +1,127 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { url } from '../lib/url';
-import { t } from '../i18n/en';
+import EraRibbon from '../components/EraRibbon.astro';
+import { allEntities, isVisible } from '../lib/entities';
+import { url, entityUrl } from '../lib/url';
+import { AREA_FAMILIES } from '../data/vocab';
+
+const topics = new Map((await getCollection('topics')).map((tp) => [tp.id, tp]));
+const entities = await allEntities();
+
+// The guiding journey from PROJECT_CONTEXT.md section 17.
+const journey: { label: string; ref?: string }[] = [
+  { label: 'Alan Turing', ref: 'person/alan-turing' },
+  { label: 'The origins of AI', ref: 'event/dartmouth-summer-research-project-1956' },
+  { label: 'Symbolic AI', ref: 'concept/symbolic-ai' },
+  { label: 'Neural networks', ref: 'topic/deep-learning' },
+  { label: 'Machine learning', ref: 'topic/machine-learning' },
+  { label: 'Deep learning', ref: 'topic/deep-learning' },
+  { label: 'Transformers', ref: 'concept/transformer' },
+  { label: 'Large language models', ref: 'concept/large-language-model' },
+  { label: 'Tool calling' },
+  { label: 'Agentic AI', ref: 'topic/agentic-ai' },
+  { label: 'Agent security', ref: 'topic/security' },
+  { label: 'The AGI debate', ref: 'topic/agi-and-future' },
+];
+const stops = journey.map((s) => {
+  const e = s.ref ? entities.get(s.ref) : undefined;
+  return { ...s, href: e && isVisible(e) ? entityUrl(s.ref!) : undefined };
+});
+
+const principles = [
+  { k: 'Sourced', v: 'Every factual claim cites its source, preferring original papers and primary documents.' },
+  { k: 'Connected', v: 'People, events, papers, concepts and tools link to each other, both ways.' },
+  { k: 'Layered', v: 'Each idea starts with intuition, and goes deeper into the technical detail and maths when you want it.' },
+  { k: 'Dated', v: 'Anything that can change carries the date it was true, so pages stay honest for years.' },
+];
 ---
 <BaseLayout>
-  <section class="prose">
-    <p class="eyebrow">Under construction</p>
-    <h1>{t.siteName}</h1>
-    <p>{t.tagline}</p>
-    <p>
-      A connected, carefully sourced guide to artificial intelligence: its history, the people
-      behind it, the research papers that shaped it, and how the technology actually works.
-      The foundations are being laid now; the first pages are being researched and verified.
+  <section class="hero">
+    <p class="eyebrow">A field guide to artificial intelligence · 1950 onward</p>
+    <h1>AI, from its origins to the age of intelligent agents.</h1>
+    <p class="lede">
+      The history, people, research and ideas of artificial intelligence, connected into one map.
+      Start anywhere: a moment in history, a concept you keep hearing about, or a whole area of the field.
     </p>
-    <ul>
-      <li><a href={url('/topics/')}>Browse the topic map</a></li>
-    </ul>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href={url('/topics/')}>Explore the areas</a>
+      <a class="btn" href={url('/history/')}>Follow the history</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="eras-h">
+    <div class="section-head">
+      <h2 id="eras-h">Eight decades, many threads</h2>
+      <p>Symbolic AI, statistical learning and neural networks grew side by side, sometimes falling out of favour, sometimes returning.</p>
+    </div>
+    <EraRibbon link />
+  </section>
+
+  <section class="section" aria-labelledby="areas-h">
+    <div class="section-head">
+      <h2 id="areas-h">The areas of AI</h2>
+      <p>Twenty-one areas, from the mathematics underneath to the open questions ahead. Each has its own hub page.</p>
+    </div>
+    <div class="families">
+      {Object.entries(AREA_FAMILIES).map(([fam, def]) => (
+        <section class="family" data-family={fam} aria-label={def.label}>
+          <h3 class="eyebrow"><span class="dot" aria-hidden="true" />{def.label}</h3>
+          <ul>
+            {def.areas.map((a) => {
+              const tp = topics.get(a)!;
+              return <li><a href={url(`/topics/${a}/`)}><span class="area-title">{tp.data.title}</span><span class="area-sum">{tp.data.summary}</span></a></li>;
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="journey-h">
+    <div class="section-head">
+      <h2 id="journey-h">From Turing to agents</h2>
+      <p>One connected route through the field. Stops light up as their pages are published.</p>
+    </div>
+    <ol class="journey">
+      {stops.map((s, i) => (
+        <li class:list={{ live: !!s.href }}>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          {s.href ? <a href={s.href}>{s.label}</a> : <span>{s.label}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="section-head"><h2 id="how-h">How this guide is built</h2></div>
+    <dl class="principles">
+      {principles.map((p) => <div><dt>{p.k}</dt><dd>{p.v}</dd></div>)}
+    </dl>
   </section>
 </BaseLayout>
+
+<style>
+  .hero { max-width: 54rem; padding-block: var(--s-6) var(--s-4); }
+  .hero h1 { font-size: var(--step-5); line-height: 1.04; letter-spacing: -0.035em; margin-bottom: var(--s-5); }
+  .hero .lede { font-size: var(--step-1); max-width: 44rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+  .families { display: grid; gap: var(--s-6) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .family ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--fam); }
+  .family li { border-bottom: 1px solid var(--rule); }
+  .family a { display: grid; gap: 2px; padding: var(--s-3) 0; text-decoration: none; color: var(--ink); }
+  .family a:hover .area-title { color: var(--accent); }
+  .area-title { font-weight: 600; }
+  .area-sum { font-size: var(--step--1); color: var(--ink-3); line-height: 1.45; }
+
+  .journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0; counter-reset: none; border-top: 1px solid var(--rule); }
+  .journey li { display: flex; gap: var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-2) var(--s-3) 0; border-bottom: 1px solid var(--rule); color: var(--ink-3); }
+  .journey .n { font: 500 var(--step--2) var(--font-mono); color: var(--ink-3); }
+  .journey li.live .n { color: var(--signal); }
+  .journey a { color: var(--ink); font-weight: 500; }
+
+  .principles { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); margin: 0; }
+  .principles dt { font: 600 var(--step--2) var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: var(--s-2); }
+  .principles dd { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+</style>

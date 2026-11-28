@@ -10,7 +10,7 @@ const groups = new Map<string, typeof connections>();
 for (const c of connections) groups.set(c.label, [...(groups.get(c.label) ?? []), c]);
 ---
 {groups.size > 0 && (
-  <aside class="connections" aria-labelledby="connections-h">
+  <aside class="panel connections" aria-labelledby="connections-h">
     <h2 id="connections-h">{t.connections}</h2>
     <dl>
       {[...groups].map(([label, items]) => (
@@ -20,8 +20,8 @@ for (const c of connections) groups.set(c.label, [...(groups.get(c.label) ?? [])
             <dd>
               {isVisible(c.entity)
                 ? <a href={entityUrl(c.ref)}>{c.entity.data.title}</a>
-                : <span title={t.notPublic}>{c.entity.data.title}</span>}
-              {c.note && <span class="badge">{c.note}</span>}
+                : <span class="planned">{c.entity.data.title}</span>}
+              {c.note && <span class="note">{c.note}</span>}
             </dd>
           ))}
         </>

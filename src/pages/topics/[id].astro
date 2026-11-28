@@ -1,9 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityCard from '../../components/EntityCard.astro';
 import { visible } from '../../lib/entities';
-import { entityUrl } from '../../lib/url';
-import { t } from '../../i18n/en';
+import { prerequisiteOrder } from '../../lib/graph';
+import { url } from '../../lib/url';
+import { familyOf, AREA_FAMILIES } from '../../data/vocab';
+import { formatRange, yearOf } from '../../lib/format';
 
 export async function getStaticPaths() {
   const topics = await getCollection('topics');
@@ -11,17 +14,100 @@ export async function getStaticPaths() {
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
-const concepts = (await visible('concepts')).filter((c) => c.data.topics.includes(entry.id as any) || c.data.primaryTopic === entry.id);
+const id = entry.id;
+const d = entry.data;
+const family = familyOf(d.parent?.id ?? id);
+const parent = d.parent ? await getEntry(d.parent) : undefined;
+const has = (x: { data: { topics?: string[]; primaryTopic?: string } }) => x.data.topics?.includes(id) || x.data.primaryTopic === id;
+
+const subareas = (await getCollection('topics')).filter((tp) => tp.data.parent?.id === id).sort((a, b) => a.data.order - b.data.order);
+const concepts = prerequisiteOrder((await visible('concepts')).filter(has));
+const startHere = (await Promise.all(d.startHere.map((r) => getEntry(r)))).filter(Boolean);
+const events = (await visible('events')).filter(has).sort((a, b) => a.data.date.start.localeCompare(b.data.date.start));
+const people = (await visible('people')).filter(has);
+const papers = (await visible('papers')).filter(has).sort((a, b) => a.data.year - b.data.year);
+const tools = (await visible('tools')).filter(has);
+const related = (await Promise.all(d.related.map((r) => getEntry(r)))).filter(Boolean);
+const hasBody = Boolean(entry.body?.trim());
 ---
-<BaseLayout title={entry.data.title} description={entry.data.summary}>
-  <article class="prose">
-    <p class="eyebrow">Topic</p>
-    <h1>{entry.data.title}</h1>
-    <p><strong>{entry.data.summary}</strong></p>
-    <Content />
-    <h2>Concepts</h2>
-    {concepts.length === 0 ? <p>{t.empty}</p> : (
-      <ul>{concepts.map((c) => <li><a href={entityUrl(`concept/${c.id}`)}>{c.data.title}</a></li>)}</ul>
+<BaseLayout title={d.title} description={d.summary}>
+  <header class="entity-head" data-family={family}>
+    <p class="eyebrow">
+      <span class="dot" aria-hidden="true" />
+      <a href={url('/topics/')}>Areas</a> / {AREA_FAMILIES[family].label}
+      {parent && <> / <a href={url(`/topics/${parent.id}/`)}>{parent.data.title}</a></>}
+    </p>
+    <h1>{d.title}</h1>
+    <p class="lede">{d.summary}</p>
+  </header>
+
+  <div class="hub">
+    <section aria-labelledby="what-h">
+      <h2 id="what-h">What this area is</h2>
+      {hasBody ? <div class="prose"><Content /></div>
+        : <p class="placeholder"><strong>Being written.</strong> A beginner-friendly introduction to this area, why it matters and how it connects to the rest of AI.</p>}
+    </section>
+
+    {subareas.length > 0 && (
+      <section aria-labelledby="sub-h">
+        <h2 id="sub-h">Inside this area</h2>
+        <ul class="cards">{subareas.map((s) => <EntityCard href={url(`/topics/${s.id}/`)} title={s.data.title} summary={s.data.summary} family={family} />)}</ul>
+      </section>
     )}
-  </article>
+
+    <section aria-labelledby="start-h">
+      <h2 id="start-h">Start here</h2>
+      {startHere.length > 0
+        ? <ol class="steps">{startHere.map((c) => <li><a href={url(`/concepts/${c!.id}/`)}>{c!.data.title}</a></li>)}</ol>
+        : <p class="placeholder">A short, ordered starting sequence for newcomers will appear here.</p>}
+    </section>
+
+    <section aria-labelledby="core-h">
+      <h2 id="core-h">Core concepts</h2>
+      <p class="hint">In learning order: prerequisites come first.</p>
+      {concepts.length > 0
+        ? <ul class="cards">{concepts.map((c) => <EntityCard entityRef={`concept/${c.id}`} title={c.data.title} summary={c.data.summary} family={family} eyebrow={c.data.kind.replace(/-/g, ' ')} />)}</ul>
+        : <p class="placeholder">No concepts published in this area yet.</p>}
+    </section>
+
+    <section aria-labelledby="hist-h">
+      <h2 id="hist-h">History</h2>
+      {events.length > 0
+        ? <ol class="timeline">{events.map((e) => <li><span class="when">{formatRange(e.data.date)}</span><a href={url(`/events/${e.id}/`)}>{e.data.title}</a></li>)}</ol>
+        : <p class="placeholder">This area's timeline appears as its events are published.</p>}
+    </section>
+
+    {(people.length + papers.length + tools.length) > 0 && (
+      <section aria-labelledby="who-h">
+        <h2 id="who-h">People, papers and tools</h2>
+        <ul class="cards">
+          {people.map((p) => <EntityCard entityRef={`person/${p.id}`} title={p.data.title} summary={p.data.summary} eyebrow="Person" />)}
+          {papers.map((p) => <EntityCard entityRef={`paper/${p.id}`} title={p.data.title} summary={p.data.summary} eyebrow={`Paper · ${p.data.year}`} />)}
+          {tools.map((p) => <EntityCard entityRef={`tool/${p.id}`} title={p.data.title} summary={p.data.summary} eyebrow={`Tool · ${p.data.kind}`} />)}
+        </ul>
+      </section>
+    )}
+
+    <section aria-labelledby="open-h">
+      <h2 id="open-h">Open questions</h2>
+      {d.openQuestions.length > 0
+        ? <ul class="prose">{d.openQuestions.map((q) => <li>{q}</li>)}</ul>
+        : <p class="placeholder">What researchers still disagree about or don't yet know, clearly marked as open.</p>}
+    </section>
+
+    {related.length > 0 && (
+      <section aria-labelledby="rel-h">
+        <h2 id="rel-h">Related areas</h2>
+        <ul class="cards">{related.map((r) => <EntityCard href={url(`/topics/${r!.id}/`)} title={r!.data.title} summary={r!.data.summary} family={familyOf(r!.id)} />)}</ul>
+      </section>
+    )}
+  </div>
 </BaseLayout>
+
+<style>
+  .hub { display: grid; gap: var(--s-7); }
+  .hub h2 { font-size: var(--step-2); }
+  .hint { color: var(--ink-3); font-size: var(--step--1); margin-top: calc(-1 * var(--s-2)); }
+  .steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s-2); }
+  .eyebrow a { color: inherit; }
+</style>

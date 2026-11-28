@@ -1,0 +1,9 @@
+---
+/** Layered depth (ARCHITECTURE.md 2.6): technical and mathematical layers fold away. */
+interface Props { level: 'intermediate' | 'advanced'; title: string; open?: boolean; }
+const { level, title, open = false } = Astro.props;
+---
+<details class="depth" open={open}>
+  <summary>{title} <span class="badge">{level}</span></summary>
+  <div><slot /></div>
+</details>

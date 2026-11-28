@@ -1,34 +1,53 @@
 ---
 /**
- * Shared shell for entity pages. Each entity type gets its own template in
- * Stage 3 (event, person, concept and paper pages differ by design); this
- * shell supplies what they all share: status, connections and sources.
+ * Shared shell for entity pages: header with type-specific facts, layered
+ * prose, connections rail, sources and review line. Stage 3 adds the
+ * type-specific body templates on top of this shell.
  */
 import BaseLayout from './BaseLayout.astro';
 import Connections from '../components/Connections.astro';
 import SourceList from '../components/SourceList.astro';
-import { refOf, type AnyEntity } from '../lib/entities';
+import EntityMeta from '../components/EntityMeta.astro';
+import { refOf, reviewDue, type AnyEntity } from '../lib/entities';
 import { COLLECTION_TO_TYPE } from '../lib/url';
-import { PUBLIC_STATUSES } from '../data/vocab';
+import { PUBLIC_STATUSES, familyOf } from '../data/vocab';
 import { t } from '../i18n/en';
 
 interface Props { entry: AnyEntity; }
 const { entry } = Astro.props;
-const data = entry.data as AnyEntity['data'] & { summary?: string; sources?: any[] };
-const status = data.editorial.status;
-const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(status);
+const data = entry.data as any;
+const ed = data.editorial;
+const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(ed.status);
+const area = data.primaryTopic ?? data.topics?.[0];
+const family = area ? familyOf(area) : undefined;
+const due = reviewDue(ed);
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 <BaseLayout title={data.title} description={data.summary}>
-  <div class="entity-grid">
-    <article class="prose">
-      <p class="eyebrow">{t.types[COLLECTION_TO_TYPE[entry.collection]]}</p>
-      <h1>{data.title}</h1>
-      {!isPublic && <p><span class="badge">{status}</span></p>}
-      {status === 'needs-review' && <p class="notice">{t.underReview}</p>}
-      {data.summary && <p><strong>{data.summary}</strong></p>}
-      <slot />
+  <div class="entity">
+    <article>
+      <header class="entity-head" data-family={family}>
+        <p class="eyebrow">
+          {family && <span class="dot" aria-hidden="true" />}
+          {t.types[COLLECTION_TO_TYPE[entry.collection]]}
+          {data.depth === 'stub' && <span class="badge">short entry</span>}
+          {!isPublic && <span class="badge badge-status">{ed.status}</span>}
+        </p>
+        <h1>{data.title}</h1>
+        <EntityMeta entry={entry} />
+        {data.summary && <p class="lede">{data.summary}</p>}
+      </header>
+      {ed.status === 'needs-review' && <p class="callout callout-review">{t.underReview}</p>}
+      <div class="prose"><slot /></div>
       <SourceList sources={data.sources ?? []} />
+      <p class="review-line">
+        {ed.lastReviewed ? `Last reviewed ${fmt(ed.lastReviewed)}` : 'Not yet reviewed'}
+        {due && ` · next review due ${fmt(due)}`}
+        {` · ${ed.volatility}`}
+      </p>
     </article>
-    <Connections entityRef={refOf(entry)} />
+    <div class="rail">
+      <Connections entityRef={refOf(entry)} />
+    </div>
   </div>
 </BaseLayout>
