@@ -1,0 +1,7 @@
+type: website
+title: "Prompt injection attacks against GPT-3"
+authors: ["Simon Willison"]
+year: 2022
+url: https://simonwillison.net/2022/Sep/12/prompt-injection/
+reliability: primary
+note: "The post that named the attack."

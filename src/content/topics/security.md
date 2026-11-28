@@ -2,7 +2,7 @@
 title: "AI Security"
 summary: "Threats to AI systems and agents, and the engineering practices that defend against them."
 order: 170
-startHere: ["prompt-injection"]
+startHere: ["prompt-injection", "indirect-prompt-injection", "jailbreak", "tool-poisoning", "excessive-agency", "least-privilege"]
 openQuestions: ["Can prompt injection be solved, or only mitigated?", "How should permissions be designed for agents that act on a user's behalf?"]
 related: ["agentic-ai", "safety-and-alignment"]
 editorial: {"status": "draft", "volatility": "evolving", "authors": ["phani"], "created": "2026-11-28"}

@@ -2,7 +2,7 @@
 title: "Agentic AI"
 summary: "Systems that use models to plan, call tools and act toward goals, and how to build them reliably."
 order: 160
-startHere: ["large-language-model", "tool-calling", "agent-loop", "retrieval-augmented-generation", "ai-agent"]
+startHere: ["large-language-model", "tool-calling", "agent-loop", "ai-agent", "agent-workflow", "retrieval-augmented-generation", "context-engineering", "model-context-protocol", "human-in-the-loop", "multi-agent-system", "agent-evaluation"]
 openQuestions: ["How can agents be made reliable over long, multi-step tasks?", "How much autonomy should agents have, and where should humans stay in the loop?", "How do we evaluate agents, whose behaviour depends on their environment?"]
 related: ["llms", "security", "reinforcement-learning"]
 editorial: {"status": "draft", "volatility": "evolving", "authors": ["phani"], "created": "2026-11-28"}

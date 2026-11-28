@@ -1,0 +1,50 @@
+---
+title: "Tool calling"
+summary: "A way for a language model to use external software: the model writes a structured request naming a tool and its arguments, and the surrounding program runs it and returns the result."
+kind: "technique"
+primaryTopic: "agentic-ai"
+topics: ["agentic-ai", "llms"]
+aliases: ["Function calling", "Tool use"]
+levels: ["beginner", "intermediate"]
+dependsOn: ["large-language-model"]
+relations: [{"type": "enables", "target": "concept/ai-agent"}]
+depth: "standard"
+introducedIn: "toolformer-2023"
+editorial: {"status": "draft", "confidence": "high", "volatility": "evolving", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "openai-function-calling-2023"}, {"ref": "paper/toolformer-2023"}, {"ref": "anthropic-mcp-2024"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+A language model on its own can only produce text. **Tool calling** (also called **function calling**) lets it ask for something to be done. The developer describes the available tools, each with a name, a plain-language description and the arguments it accepts. When the model decides a tool would help, it replies with a structured request instead of prose:
+
+```json
+{ "tool": "get_weather", "arguments": { "city": "Hyderabad", "unit": "celsius" } }
+```
+
+The application runs the real function, sends the result back to the model, and the model continues, perhaps answering the user, perhaps calling another tool.
+
+## Why does it exist?
+
+Language models have three built-in limits: their knowledge stops at their training date, they are unreliable at exact work such as arithmetic, and they can't affect anything outside the conversation. Tools address all three. A search tool supplies fresh information, a calculator or code runner does exact work, and an email or database tool lets the model act.
+
+## How it developed
+
+- **2022–2023, research.** Papers showed language models could learn when and how to call tools. Toolformer (2023) trained a model to insert API calls into its own text where they helped it predict what came next.[^toolformer] ReAct (2022) combined tool use with step-by-step reasoning.
+- **June 2023, products.** OpenAI added [function calling](/events/function-calling-api-2023/) to its API: developers described functions with JSON Schema, and models fine-tuned for the task returned matching JSON.[^openai] Other providers soon offered the same.
+- **November 2024, standards.** The [Model Context Protocol](/concepts/model-context-protocol/) offered one open way to connect any tool to any application that supports it.[^mcp]
+
+## Things to know
+
+- **The model never runs the tool.** It only writes the request. The application decides whether to run it, which is the right place for validation, permissions and logging.
+- **Descriptions are instructions.** The model chooses tools by reading their descriptions, so a badly written description leads to wrong calls, and a malicious one can steer the model; see [tool poisoning](/concepts/tool-poisoning/).
+- **Arguments can be wrong.** Models can invent values or misread a schema. Check arguments before acting on them, especially for anything that changes data or spends money.
+
+<Callout type="asof" date="2026-11">
+Tool calling is a standard feature of commercial and open-weight language models, and models are trained specifically to use tools well. Typical tools include web search, code execution, file editing and operating a computer's screen.
+</Callout>
+
+[^toolformer]: T. Schick et al., "Toolformer: Language Models Can Teach Themselves to Use Tools", arXiv:2302.04761 (2023); NeurIPS 2023.
+[^openai]: OpenAI, "Function calling and other API updates" (13 June 2023).
+[^mcp]: Anthropic, "Introducing the Model Context Protocol" (25 November 2024).
