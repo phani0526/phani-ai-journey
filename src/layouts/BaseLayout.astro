@@ -16,8 +16,8 @@ import { url } from '../lib/url';
 import { PREVIEW } from '../lib/entities';
 import { t } from '../i18n/en';
 
-interface Props { title?: string; description?: string; noindex?: boolean; }
-const { title, description = t.description, noindex = false } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; searchable?: boolean; }
+const { title, description = t.description, noindex = false, searchable = false } = Astro.props;
 const fullTitle = title ? `${title} · ${t.siteName}` : `${t.siteName}: ${t.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -60,12 +60,13 @@ const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefine
         <a class="brand" href={url('/')}><Logo />{t.siteName}<small>1950 →</small></a>
         <nav class="nav" aria-label="Primary">
           <ul>{nav.map((n) => <li><a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+<a class="search-link" href={url('/search/')} aria-label="Search" aria-current={current('/search/')}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>
           <ThemeToggle />
         </nav>
         <details class="menu">
           <summary>Menu</summary>
           <nav class="menu-panel" aria-label="Primary (mobile)">
-            <ul>{nav.map((n) => <li><a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+            <ul>{nav.map((n) => <li><a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a></li>)}<li><a href={url('/search/')}>Search</a></li></ul>
           </nav>
         </details>
       </div>
@@ -75,7 +76,7 @@ const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefine
         <div class="wrap"><strong>Pre-launch preview.</strong> Pages marked draft are awaiting editorial review and may contain errors.</div>
       </div>
     )}
-    <main id="main"><div class="wrap"><slot /></div></main>
+    <main id="main"><div class="wrap" data-pagefind-body={searchable ? '' : undefined}><slot /></div></main>
     <footer class="site-footer">
       <div class="wrap">
         <div>

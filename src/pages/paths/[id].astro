@@ -21,12 +21,13 @@ const steps = path.data.steps.map((s) => {
 });
 const ready = steps.filter((s) => s.href).length;
 ---
-<BaseLayout title={path.data.title} description={path.data.summary}>
+<BaseLayout title={path.data.title} description={path.data.summary} searchable>
+  <span hidden data-pagefind-ignore data-pagefind-filter="type">Learning path</span>
   <header class="entity-head">
-    <p class="eyebrow"><a href={url('/paths/')}>Learning path</a> · {path.data.level}</p>
+    <p class="eyebrow" data-pagefind-ignore><a href={url('/paths/')}>Learning path</a> · {path.data.level}</p>
     <h1>{path.data.title}</h1>
     <p class="lede">{path.data.summary}</p>
-    <p class="meta-line">{steps.length} stops{path.data.estimatedMinutes && ` · about ${Math.round(path.data.estimatedMinutes / 15) * 15} minutes`}{ready < steps.length && ` · ${ready} of ${steps.length} pages written so far`}</p>
+    <p class="meta-line" data-pagefind-ignore>{steps.length} stops{path.data.estimatedMinutes && ` · about ${Math.round(path.data.estimatedMinutes / 15) * 15} minutes`}{ready < steps.length && ` · ${ready} of ${steps.length} pages written so far`}</p>
   </header>
   <div class="prose"><Content /></div>
   <ol class="path-steps">
