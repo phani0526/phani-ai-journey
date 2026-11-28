@@ -1,0 +1,15 @@
+title: '"Can machines think?"'
+text: "I propose to consider the question, 'Can machines think?'"
+type: exact
+speaker: alan-turing
+date: { start: "1950-10", precision: month }
+source: { ref: paper/computing-machinery-and-intelligence-1950, locator: "p. 433" }
+context: >-
+  Opening sentence of the paper, which goes on to replace the question with
+  the "imitation game".
+about: [concept/turing-test]
+topics: [agi-and-future]
+editorial:
+  status: draft
+sources:
+  - { ref: paper/computing-machinery-and-intelligence-1950, locator: "p. 433" }

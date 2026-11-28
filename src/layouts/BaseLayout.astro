@@ -1,0 +1,42 @@
+---
+import '../styles/base.css';
+import { url } from '../lib/url';
+import { t } from '../i18n/en';
+
+interface Props { title?: string; description?: string; }
+const { title, description = t.tagline } = Astro.props;
+const fullTitle = title ? `${title} · ${t.siteName}` : t.siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href={url('/')}>{t.siteName}</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href={url('/topics/')}>{t.nav.learn}</a></li>
+          <li><a href={url('/events/')}>{t.nav.history}</a></li>
+          <li><a href={url('/people/')}>{t.nav.people}</a></li>
+          <li><a href={url('/papers/')}>{t.nav.papers}</a></li>
+          <li><a href={url('/concepts/')}>Concepts</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <p>{t.tagline} Part of Phani AI Journey: Learning with AI.</p>
+    </footer>
+  </body>
+</html>

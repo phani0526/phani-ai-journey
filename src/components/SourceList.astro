@@ -1,0 +1,33 @@
+---
+import { getEntry } from 'astro:content';
+import { t } from '../i18n/en';
+
+interface Props { sources: { ref: string; locator?: string; note?: string }[]; }
+const items = await Promise.all(
+  Astro.props.sources.map(async (s) => {
+    if (s.ref.startsWith('paper/')) {
+      const paper = await getEntry('papers', s.ref.slice(6));
+      if (!paper) throw new Error(`Unknown paper cited: ${s.ref}`);
+      return { ...s, title: paper.data.title, detail: `${paper.data.year}`, href: paper.data.links.original };
+    }
+    const src = await getEntry('sources', s.ref);
+    if (!src) throw new Error(`Unknown source cited: ${s.ref} (add it to src/data/sources/)`);
+    return { ...s, title: src.data.title, detail: [src.data.authors.join(', '), src.data.year].filter(Boolean).join(', '), href: src.data.url ?? undefined };
+  }),
+);
+---
+{items.length > 0 && (
+  <section class="sources" aria-labelledby="sources-h">
+    <h2 id="sources-h">{t.sources}</h2>
+    <ol>
+      {items.map((i) => (
+        <li>
+          {i.href ? <a href={i.href}>{i.title}</a> : <cite>{i.title}</cite>}
+          {i.detail && <>. {i.detail}</>}
+          {i.locator && <>, {i.locator}</>}
+          {i.note && <> ({i.note})</>}
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

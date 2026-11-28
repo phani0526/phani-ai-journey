@@ -1,0 +1,13 @@
+---
+import { render } from 'astro:content';
+import EntityLayout from '../../layouts/EntityLayout.astro';
+import { visible } from '../../lib/entities';
+
+export async function getStaticPaths() {
+  const entries = await visible('papers');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<EntityLayout entry={entry}><Content /></EntityLayout>

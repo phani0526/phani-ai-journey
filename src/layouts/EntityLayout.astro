@@ -1,0 +1,34 @@
+---
+/**
+ * Shared shell for entity pages. Each entity type gets its own template in
+ * Stage 3 (event, person, concept and paper pages differ by design); this
+ * shell supplies what they all share: status, connections and sources.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Connections from '../components/Connections.astro';
+import SourceList from '../components/SourceList.astro';
+import { refOf, type AnyEntity } from '../lib/entities';
+import { COLLECTION_TO_TYPE } from '../lib/url';
+import { PUBLIC_STATUSES } from '../data/vocab';
+import { t } from '../i18n/en';
+
+interface Props { entry: AnyEntity; }
+const { entry } = Astro.props;
+const data = entry.data as AnyEntity['data'] & { summary?: string; sources?: any[] };
+const status = data.editorial.status;
+const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(status);
+---
+<BaseLayout title={data.title} description={data.summary}>
+  <div class="entity-grid">
+    <article class="prose">
+      <p class="eyebrow">{t.types[COLLECTION_TO_TYPE[entry.collection]]}</p>
+      <h1>{data.title}</h1>
+      {!isPublic && <p><span class="badge">{status}</span></p>}
+      {status === 'needs-review' && <p class="notice">{t.underReview}</p>}
+      {data.summary && <p><strong>{data.summary}</strong></p>}
+      <slot />
+      <SourceList sources={data.sources ?? []} />
+    </article>
+    <Connections entityRef={refOf(entry)} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import EntityLayout from '../../layouts/EntityLayout.astro';
+import { visible } from '../../lib/entities';
+
+export async function getStaticPaths() {
+  const entries = await visible('quotes');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+---
+<EntityLayout entry={entry}>
+  <blockquote><p>{d.type === 'paraphrase' ? '(Paraphrase) ' : ''}{d.text}</p></blockquote>
+  <p>{d.context}</p>
+</EntityLayout>

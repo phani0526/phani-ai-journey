@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { t } from '../../i18n/en';
+
+const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title={t.nav.learn}>
+  <h1>Topics</h1>
+  <ul class="card-list">
+    {topics.map((tp) => <li><a href={url(`/topics/${tp.id}/`)}>{tp.data.title}</a><p>{tp.data.summary}</p></li>)}
+  </ul>
+</BaseLayout>

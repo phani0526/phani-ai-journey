@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+import { t } from '../i18n/en';
+---
+<BaseLayout>
+  <section class="prose">
+    <p class="eyebrow">Under construction</p>
+    <h1>{t.siteName}</h1>
+    <p>{t.tagline}</p>
+    <p>
+      A connected, carefully sourced guide to artificial intelligence: its history, the people
+      behind it, the research papers that shaped it, and how the technology actually works.
+      The foundations are being laid now; the first pages are being researched and verified.
+    </p>
+    <ul>
+      <li><a href={url('/topics/')}>Browse the topic map</a></li>
+    </ul>
+  </section>
+</BaseLayout>
