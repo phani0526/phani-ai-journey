@@ -32,4 +32,4 @@ It set the terms of the debate about machine intelligence before the field had a
 
 ## Reading guide
 
-The paper is short and readable without technical background. Section 6 is the most cited; section 7 is the most prophetic. See also [Alan Turing](/people/alan-turing/) and the [1950 event](/events/computing-machinery-and-intelligence-1950/).
+The paper is readable without technical background. Section 6 is the most cited; section 7 is the most prophetic. See also [Alan Turing](/people/alan-turing/) and the [1950 event](/events/computing-machinery-and-intelligence-1950/).
