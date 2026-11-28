@@ -246,6 +246,23 @@ const topics = defineCollection({
   }),
 });
 
+/** Learning paths: ordered routes through the map (ARCHITECTURE.md 8.1, 13.6). */
+const paths = defineCollection({
+  loader: md('paths'),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    level: z.enum(['beginner', 'intermediate', 'advanced']).default('beginner'),
+    estimatedMinutes: z.number().optional(),
+    steps: z.array(z.object({
+      ref: entityRef,
+      title: z.string().optional(),
+      why: z.string(),
+    })).min(2),
+    editorial,
+  }),
+});
+
 /** Software, frameworks and platforms (ARCHITECTURE.md 13.2). */
 const tools = defineCollection({
   loader: md('tools'),
@@ -281,5 +298,5 @@ const sources = defineCollection({
   }),
 });
 
-export const collections = { concepts, events, people, papers, organizations, quotes, topics, tools, sources };
+export const collections = { concepts, events, people, papers, organizations, quotes, topics, tools, sources, paths };
 
