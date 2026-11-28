@@ -1,6 +1,6 @@
 ---
-title: "Perceptron"
-kind: "algorithm"
+title: "Activation function"
+kind: "technique"
 primaryTopic: "deep-learning"
 topics: ["deep-learning"]
 editorial:

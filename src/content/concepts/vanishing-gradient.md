@@ -1,6 +1,6 @@
 ---
-title: "Backpropagation"
-kind: "algorithm"
+title: "Vanishing gradient problem"
+kind: "problem"
 primaryTopic: "deep-learning"
 topics: ["deep-learning"]
 editorial:

@@ -1,0 +1,40 @@
+---
+title: "Turing test"
+summary: "A test proposed by Alan Turing in 1950: if a human judge, talking by text, cannot reliably tell a machine from a person, the machine should be credited with intelligence."
+kind: "idea"
+primaryTopic: "agi-and-future"
+topics: ["agi-and-future", "classical-ai", "nlp"]
+aliases: ["Imitation game"]
+levels: ["beginner", "intermediate"]
+introducedIn: "computing-machinery-and-intelligence-1950"
+relations: [{"type": "contrasts_with", "target": "concept/chinese-room"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "stable", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/computing-machinery-and-intelligence-1950"}, {"ref": "russell-norvig-2020"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+In his 1950 paper ["Computing Machinery and Intelligence"](/papers/computing-machinery-and-intelligence-1950/), [Alan Turing](/people/alan-turing/) replaced the question "Can machines think?", which he considered too vague, with a game. An interrogator exchanges typed messages with two hidden players, one human and one machine, and must decide which is which. If the machine is mistaken for the human as often as a person would be, Turing argued, we should credit it with thinking.
+
+Turing predicted that by about the year 2000 an average interrogator would have no better than a 70 per cent chance of identifying the machine after five minutes of questioning.[^cmi]
+
+## Why it matters
+
+The test made a philosophical question practical, and focused attention on behaviour rather than inner mechanisms. It became the best-known benchmark for AI in popular culture.
+
+## Criticism
+
+- **It measures imitation, not intelligence.** A system could pass by being evasive or exploiting human gullibility, as programs in competitions such as the Loebner Prize sometimes did.
+- **It is human-centric.** Intelligence that does not resemble human conversation would fail.
+- **Understanding versus behaviour.** John Searle's [Chinese room argument](/concepts/chinese-room/) (1980) claims a system could pass by manipulating symbols with no understanding at all.
+
+Most AI researchers do not treat it as a practical goal; the field mostly measures progress with specific benchmarks.[^aima]
+
+<Callout type="asof" date="2026-11">
+Large language models can hold conversations that many people cannot reliably distinguish from human writing in short exchanges, and some controlled studies have reported models being judged human at or above chance. Whether this amounts to "passing the Turing test" depends on the test's exact conditions, which Turing left loose, and it has not settled the debate about whether such systems think.
+</Callout>
+
+[^cmi]: A. M. Turing, "Computing Machinery and Intelligence", *Mind* 59(236), 1950, p. 442.
+[^aima]: Stuart Russell and Peter Norvig, *Artificial Intelligence: A Modern Approach*, 4th edition (2020), section 1.1 and ch. 28.
