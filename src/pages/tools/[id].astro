@@ -1,13 +1,19 @@
 ---
-import { render } from 'astro:content';
+/**
+ * Every entity gets a URL from the day it enters the map, so links never break.
+ * Entries that are not yet visible render as a short placeholder (title,
+ * connections, status) with noindex; their draft text is never shown.
+ */
+import { getCollection, render } from 'astro:content';
 import EntityLayout from '../../layouts/EntityLayout.astro';
-import { visible } from '../../lib/entities';
+import { isVisible } from '../../lib/entities';
 
 export async function getStaticPaths() {
-  const entries = await visible('tools');
+  const entries = await getCollection('tools');
   return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const show = isVisible(entry);
+const { Content } = show ? await render(entry) : { Content: null };
 ---
-<EntityLayout entry={entry}><Content /></EntityLayout>
+<EntityLayout entry={entry} placeholder={!show}>{Content && <Content />}</EntityLayout>

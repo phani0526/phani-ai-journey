@@ -1,0 +1,7 @@
+type: website
+title: "The Illustrated Transformer"
+authors: ["Jay Alammar"]
+year: 2018
+url: https://jalammar.github.io/illustrated-transformer/
+reliability: secondary
+note: Widely used visual explanation; recommended further reading, not a source for claims.

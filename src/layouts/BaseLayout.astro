@@ -13,10 +13,11 @@ import '../styles/components.css';
 import Logo from '../components/Logo.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { url } from '../lib/url';
+import { PREVIEW } from '../lib/entities';
 import { t } from '../i18n/en';
 
-interface Props { title?: string; description?: string; }
-const { title, description = t.description } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title, description = t.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${t.siteName}` : `${t.siteName}: ${t.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -39,6 +40,7 @@ const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefine
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <meta property="og:type" content="website" />
@@ -67,6 +69,11 @@ const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefine
         </details>
       </div>
     </header>
+    {PREVIEW && (
+      <div class="preview-banner" role="note">
+        <div class="wrap"><strong>Pre-launch preview.</strong> Pages marked draft are awaiting editorial review and may contain errors.</div>
+      </div>
+    )}
     <main id="main"><div class="wrap"><slot /></div></main>
     <footer class="site-footer">
       <div class="wrap">

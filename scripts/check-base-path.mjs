@@ -31,3 +31,21 @@ if (bad.length) {
   process.exit(1);
 }
 console.log(`Base-path check passed: ${files.length} HTML files, all internal links under ${base}/`);
+
+// Every internal link must point at a page or file that was actually built.
+import { existsSync } from 'node:fs';
+const broken = [];
+for (const f of files) {
+  const html = readFileSync(f, 'utf8');
+  for (const [, link] of html.matchAll(/\shref="(\/[^"#?]*)/g)) {
+    if (link.startsWith('//') || !link.startsWith(`${base}/`)) continue;
+    const rel = link.slice(base.length);
+    const target = join('dist', rel.endsWith('/') ? `${rel}index.html` : rel);
+    if (!existsSync(target)) broken.push(`${f}: ${link}`);
+  }
+}
+if (broken.length) {
+  console.error(`Broken internal links (${broken.length}):\n  ${broken.join('\n  ')}`);
+  process.exit(1);
+}
+console.log('Internal link check passed: every internal link resolves to a built file.');

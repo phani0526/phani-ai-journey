@@ -20,7 +20,7 @@ for (const c of connections) groups.set(c.label, [...(groups.get(c.label) ?? [])
             <dd>
               {isVisible(c.entity)
                 ? <a href={entityUrl(c.ref)}>{c.entity.data.title}</a>
-                : <span class="planned">{c.entity.data.title}</span>}
+                : <a class="planned" href={entityUrl(c.ref)}>{c.entity.data.title}</a>}
               {c.note && <span class="note">{c.note}</span>}
             </dd>
           ))}

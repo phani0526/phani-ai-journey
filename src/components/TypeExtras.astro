@@ -1,0 +1,51 @@
+---
+/**
+ * Type-specific blocks shown above the body:
+ * - concepts: "Before this" (prerequisites) and "Where this leads"
+ * - papers and tools: links to the original sources
+ */
+import { getCollection, getEntry } from 'astro:content';
+import { buildGraph } from '../lib/graph';
+import { isVisible, refOf, type AnyEntity } from '../lib/entities';
+import { entityUrl } from '../lib/url';
+
+interface Props { entry: AnyEntity; }
+const { entry } = Astro.props;
+const d = entry.data as any;
+
+type Item = { ref: string; title: string; live: boolean };
+let before: Item[] = [];
+let after: Item[] = [];
+if (entry.collection === 'concepts') {
+  before = await Promise.all(
+    (d.dependsOn ?? []).map(async (r: { id: string }) => {
+      const e = await getEntry('concepts', r.id);
+      return { ref: `concept/${r.id}`, title: e!.data.title, live: isVisible(e!) };
+    }),
+  );
+  const { edges, entities } = await buildGraph();
+  const me = refOf(entry);
+  const next = new Set<string>();
+  for (const e of edges) {
+    if (e.type === 'depends_on' && e.to === me) next.add(e.from);
+    if (e.type === 'enables' && e.from === me) next.add(e.to);
+  }
+  after = [...next].map((ref) => ({ ref, title: entities.get(ref)!.data.title, live: isVisible(entities.get(ref)!) }));
+}
+const links = entry.collection === 'papers'
+  ? [d.links?.original && { href: d.links.original, label: 'Read the paper' }, d.links?.proceedings && { href: d.links.proceedings, label: 'Proceedings version' }]
+  : entry.collection === 'tools'
+  ? [d.links?.website && { href: d.links.website, label: 'Official site' }, d.links?.docs && { href: d.links.docs, label: 'Documentation' }, d.links?.repo && { href: d.links.repo, label: 'Source code' }]
+  : [];
+const realLinks = links.filter(Boolean) as { href: string; label: string }[];
+---
+{(before.length > 0 || after.length > 0) && (
+  <nav class="path-box" aria-label="Prerequisites and next steps">
+    {before.length > 0 && <div><h2>Before this</h2><ul>{before.map((i) => <li>{i.live ? <a href={entityUrl(i.ref)}>{i.title}</a> : <a class="muted" href={entityUrl(i.ref)}>{i.title}</a>}</li>)}</ul></div>}
+    {after.length > 0 && <div><h2>Where this leads</h2><ul>{after.map((i) => <li>{i.live ? <a href={entityUrl(i.ref)}>{i.title}</a> : <a class="muted" href={entityUrl(i.ref)}>{i.title}</a>}</li>)}</ul></div>}
+  </nav>
+)}
+{realLinks.length > 0 && (
+  <p class="actions">{realLinks.map((l, i) => <a class:list={['btn', { 'btn-primary': i === 0 }]} href={l.href}>{l.label} ↗</a>)}</p>
+)}
+<style>.muted { color: var(--ink-3); }</style>

@@ -1,0 +1,123 @@
+---
+title: Alan Turing
+summary: >-
+  British mathematician and logician who defined what it means for something to
+  be computable, helped break German ciphers in the Second World War, and in
+  1950 asked whether machines could think.
+fullName: Alan Mathison Turing
+born: { date: "1912-06-23", place: "Maida Vale, London, England" }
+died: { date: "1954-06-07", place: "Wilmslow, Cheshire, England" }
+fields: [mathematics, logic, computer-science, cryptanalysis, mathematical-biology]
+affiliations:
+  - { ref: kings-college-cambridge, from: 1931, role: "student, then fellow from 1935" }
+  - { ref: princeton-university, from: 1936, to: 1938, role: PhD student }
+  - { ref: government-code-and-cypher-school, from: 1939, to: 1945, role: cryptanalyst }
+  - { ref: national-physical-laboratory, from: 1945, to: 1947, role: computer designer }
+  - { ref: university-of-manchester, from: 1948, to: 1954 }
+knownFor: [turing-machine, turing-test, computability]
+keyWorks: [on-computable-numbers-1936, computing-machinery-and-intelligence-1950]
+topics: [foundations, classical-ai, agi-and-future]
+depth: full
+editorial:
+  status: draft
+  confidence: high
+  volatility: timeless
+  authors: [phani]
+  created: 2026-11-28
+sources:
+  - { ref: hodges-1983 }
+  - { ref: copeland-2004 }
+  - { ref: hodges-turing-site }
+  - { ref: turing-archive }
+---
+import Callout from '../../components/Callout.astro';
+import Depth from '../../components/Depth.astro';
+
+## Overview
+
+Alan Turing worked on three of the biggest questions of the twentieth century: what can be computed at all, how to build a machine that computes, and whether such a machine could think. His answers to the first two shaped computer science. His answer to the third, published in 1950, set the terms of the debate about artificial intelligence before the field even had its name.[^hodges]
+
+He is a starting point for this guide because he connected the abstract mathematics of computation to the practical question of machine intelligence. Almost every later page traces some line back to him.
+
+## Major contributions
+
+### 1936: defining computation
+
+As a 24-year-old fellow of King's College, Cambridge, Turing tackled the *Entscheidungsproblem* (the "decision problem") posed by David Hilbert: is there a mechanical procedure that can decide whether any given mathematical statement is provable? To answer it, he first had to say precisely what a "mechanical procedure" is. His answer was an imaginary device, now called a [Turing machine](/concepts/turing-machine/), that reads and writes symbols on a tape by following a finite table of rules.[^computable]
+
+Using this model he showed that no such general decision procedure can exist. Alonzo Church reached the same conclusion independently, by a different method, at almost the same time. The shared idea that Turing machines capture everything that can be computed by following rules is known as the Church–Turing thesis.[^copeland]
+
+The same paper described a **universal machine**: one Turing machine that can imitate any other if it is given that machine's rule table as input. This is the idea of the stored-program computer, in which programs are data.[^copeland]
+
+<Depth level="intermediate" title="How a Turing machine works">
+
+A Turing machine has an unbounded tape divided into cells, a head that reads one cell at a time, and a finite set of internal states. At each step it looks at its current state and the symbol under the head, then follows a rule that says what to write, whether to move left or right, and which state to enter next.
+
+That is all. The surprising result is that this tiny vocabulary is enough to express any computation a modern computer can perform, given enough tape and time. Turing also showed the limits of the model: some well-defined questions, such as whether an arbitrary machine will ever halt on a given input, cannot be answered by any Turing machine.
+
+</Depth>
+
+### 1939–1945: codebreaking at Bletchley Park
+
+During the Second World War Turing worked at the Government Code and Cypher School at Bletchley Park. Building on earlier work by Polish cryptanalysts, notably Marian Rejewski, he designed the British **bombe**, an electromechanical machine for finding Enigma settings, with important improvements by Gordon Welchman. He led Hut 8, which attacked German naval Enigma.[^hodges]
+
+<Callout type="disputed">
+Claims that Turing's work "shortened the war by two years" or "saved millions of lives" are often repeated but are estimates by historians and commentators, not established facts. Codebreaking was a large team effort, and the colossus computers used against a different German cipher (Lorenz) were designed by Tommy Flowers, not Turing.
+</Callout>
+
+### 1945–1948: designing real computers
+
+At the National Physical Laboratory, Turing wrote one of the first complete designs for a stored-program electronic computer, the Automatic Computing Engine (ACE), in a report dated 1945–46. Construction was slow, and a smaller Pilot ACE first ran in 1950.[^copeland] In 1948 he moved to the University of Manchester, where he worked on programming the Manchester computers.[^hodges]
+
+### 1948 and 1950: machine intelligence
+
+In a 1948 report for the National Physical Laboratory, *Intelligent Machinery* (not published until 1968), Turing sketched machines that could learn, including networks of simple neuron-like units that could be trained. These ideas anticipate parts of [machine learning](/topics/machine-learning/) and neural networks.[^copeland]
+
+In 1950 he published [Computing Machinery and Intelligence](/papers/computing-machinery-and-intelligence-1950/) in the philosophy journal *Mind*. It opens with the question "Can machines think?" and proposes replacing it with a concrete test, the **imitation game**, now known as the [Turing test](/concepts/turing-test/). The paper also answers nine objections to machine intelligence and suggests that, rather than programming an adult mind, it might be easier to build a "child machine" and educate it.[^cmi]
+
+### 1952: the chemistry of biological form
+
+Turing's last major work, *The Chemical Basis of Morphogenesis* (1952), proposed that patterns such as spots and stripes can arise from chemicals that react and diffuse. These "reaction–diffusion" models are still used in mathematical biology.[^hodges]
+
+## Ideas in context
+
+Turing's ideas did not arrive alone. Kurt Gödel's incompleteness theorems (1931) and Church's work set the stage for 1936, and many people contributed to early computers, including John von Neumann, J. Presper Eckert and John Mauchly in the United States and Konrad Zuse in Germany. What stands out about Turing is the range: he moved from the theory of computation to engineering to the philosophy of mind, and he treated machine intelligence as a scientific question rather than science fiction.
+
+## Collaborators and influence
+
+At Princeton (1936–38), Turing completed a PhD under Alonzo Church. At Bletchley Park he worked alongside Gordon Welchman, Hugh Alexander and many others. With David Champernowne he wrote a chess-playing algorithm around 1948, which he simulated by hand because no computer could yet run it.[^hodges]
+
+The organisers of the [Dartmouth workshop](/events/dartmouth-summer-research-project-1956/) in 1956 did not include Turing, who died two years earlier, but his 1950 paper was already part of the background for anyone thinking about machine intelligence.[^nilsson]
+
+## Legacy and later interpretations
+
+In 1952 Turing was prosecuted for "gross indecency" because of a relationship with a man, then a crime in Britain. He accepted hormone treatment instead of prison and lost his security clearance. He died on 7 June 1954 from cyanide poisoning.[^hodges]
+
+<Callout type="disputed">
+The inquest recorded suicide. Some historians, notably B. Jack Copeland, argue that the evidence is also consistent with accidental poisoning from a home chemistry experiment. The question remains open.
+</Callout>
+
+In 2009 the British prime minister issued a public apology for Turing's treatment, and in 2013 he received a posthumous royal pardon.[^site] The highest award in computer science, the ACM A. M. Turing Award, has carried his name since 1966.
+
+## Common myths
+
+- **"Turing invented the computer."** He supplied the theoretical model and an early design, but the first working computers came from several teams in Britain, the United States and Germany.
+- **"Turing broke Enigma on his own."** Breaking Enigma built on Polish work and involved thousands of people at Bletchley Park.
+- **"The Turing test measures consciousness."** Turing deliberately set aside the question of consciousness. His test is about behaviour in conversation. See [Turing test](/concepts/turing-test/).
+- **Film portrayals.** *The Imitation Game* (2014) is a drama. It compresses events and invents scenes, so treat it as fiction based on his life.
+
+## Selected works
+
+- "On Computable Numbers, with an Application to the Entscheidungsproblem" (1936)
+- "Systems of Logic Based on Ordinals" (PhD thesis, Princeton, 1938)
+- "Proposed Electronic Calculator" (ACE report, 1945–46)
+- "Intelligent Machinery" (NPL report, 1948)
+- "Computing Machinery and Intelligence" (*Mind*, 1950)
+- "The Chemical Basis of Morphogenesis" (*Philosophical Transactions of the Royal Society B*, 1952)
+
+[^hodges]: Andrew Hodges, *Alan Turing: The Enigma* (1983), the standard biography.
+[^computable]: A. M. Turing, "On Computable Numbers, with an Application to the Entscheidungsproblem", *Proceedings of the London Mathematical Society*, series 2, vol. 42 (1936–37), pp. 230–265.
+[^copeland]: B. Jack Copeland (ed.), *The Essential Turing* (Oxford University Press, 2004), introductions to the 1936 paper, the ACE report and "Intelligent Machinery".
+[^cmi]: A. M. Turing, "Computing Machinery and Intelligence", *Mind*, vol. 59, no. 236 (October 1950), pp. 433–460.
+[^nilsson]: Nils J. Nilsson, *The Quest for Artificial Intelligence* (Cambridge University Press, 2009), ch. 2–3.
+[^site]: Andrew Hodges, Alan Turing website (turing.org.uk), pages on the 2009 apology and 2013 pardon.

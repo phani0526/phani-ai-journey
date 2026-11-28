@@ -1,0 +1,91 @@
+---
+title: Attention Is All You Need
+summary: >-
+  The 2017 paper that introduced the Transformer, a sequence model built
+  entirely on attention, and showed it could beat recurrent models at machine
+  translation while training much faster.
+authors:
+  - ashish-vaswani
+  - noam-shazeer
+  - niki-parmar
+  - jakob-uszkoreit
+  - llion-jones
+  - aidan-gomez
+  - lukasz-kaiser
+  - illia-polosukhin
+year: 2017
+firstAvailable: "2017-06-12"
+venue: Advances in Neural Information Processing Systems 30 (NIPS 2017)
+identifiers: { arxiv: "1706.03762" }
+links:
+  original: https://arxiv.org/abs/1706.03762
+  proceedings: https://papers.nips.cc/paper/7181-attention-is-all-you-need
+organizations: [google-brain, google-research]
+introduces: [transformer]
+followUps: [bert-2018, gpt-2018]
+problem: >-
+  Recurrent sequence models were slow to train because each step depended on
+  the previous one, and they struggled to connect distant words.
+contribution: >-
+  An encoder–decoder architecture built entirely on attention, which beat the
+  best published machine translation results of 2017 while training far more
+  in parallel.
+topics: [deep-learning, nlp, llms]
+depth: full
+editorial:
+  status: draft
+  confidence: high
+  volatility: timeless
+  authors: [phani]
+  created: 2026-11-28
+sources:
+  - { ref: paper/attention-is-all-you-need-2017, note: arXiv version 1706.03762 }
+---
+
+## In one sentence
+
+The paper showed that a translation model built only from attention layers, with no recurrence or convolution, could be both more accurate and much faster to train than the best existing models.
+
+## The problem
+
+In 2017, machine translation was dominated by recurrent encoder–decoder networks, often with attention added on top. Recurrence processes a sentence one position at a time, which limits how much of the computation can run in parallel and makes it harder for information to travel between distant words.
+
+## The main idea
+
+Remove recurrence entirely. Let every position attend to every other position directly, in every layer, using **multi-head self-attention**, and add **positional encodings** so the model still knows word order. The result, the [Transformer](/concepts/transformer/), lets all positions in a sentence be processed simultaneously during training.
+
+The paper introduced or popularised several components that became standard: scaled dot-product attention, multi-head attention, sinusoidal positional encodings, and the layer structure of attention followed by a position-wise feed-forward network, each wrapped in residual connections and layer normalisation.
+
+## Key results
+
+Reported in the paper:[^paper]
+
+| Task (WMT 2014) | Transformer (big) | Notes |
+|---|---|---|
+| English → German | 28.4 BLEU | More than 2 BLEU above the previous best, including ensembles |
+| English → French | 41.8 BLEU | New single-model best |
+
+The large model trained in 3.5 days on eight NVIDIA P100 GPUs, a fraction of the training cost of the previous best models. The authors also showed the architecture worked for English constituency parsing, a different task, with little tuning.
+
+## Why it mattered
+
+The paper's architecture turned out to be far more general than machine translation. Its parallelism let researchers train much larger models on much more data, and within two years it was the basis of the most influential language models (BERT, GPT and their successors). By the 2020s the Transformer had spread to images, audio, video, code and biology.
+
+## What followed
+
+- **2018:** BERT (encoder-only) and GPT (decoder-only) show that Transformers pretrained on large text corpora can be adapted to many tasks.
+- **2020:** the Vision Transformer applies the architecture to images.
+- **2020s:** decoder-only Transformers scaled to hundreds of billions of parameters become the [large language models](/concepts/large-language-model/) behind chat assistants and AI agents.
+
+By 2023 all eight authors had left Google, and several had founded AI companies, a fact often noted as a sign of the paper's influence on the industry.
+
+## Limitations and critiques
+
+- Self-attention's cost grows with the square of the sequence length, which the paper acknowledged and which later work tried to reduce.
+- The paper's own focus was translation. Its broader impact came from later scaling, which the authors did not predict in the paper.
+
+## Reading guide
+
+For a first read, start with the introduction and section 3 (Model Architecture), especially figure 1 and section 3.2 on attention. Section 4 ("Why Self-Attention") explains the trade-offs against recurrence and convolution. Section 6 has the results.
+
+[^paper]: Vaswani et al. (2017), Tables 2 and 3 and section 5.

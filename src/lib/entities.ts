@@ -5,16 +5,24 @@ import { COLLECTION_TO_TYPE } from './url';
 export type AnyEntity = CollectionEntry<EntityCollection>;
 
 /**
- * Production builds render only published and needs-review entries.
- * The dev server (and SHOW_DRAFTS=true builds, for previews) renders everything.
- * Every entry is still schema-validated in every build, whatever its status.
+ * Which entries render:
+ * - production: published and needs-review only;
+ * - preview (PUBLIC_PREVIEW=true, used before launch so drafts can be reviewed
+ *   on the live site): everything with real content, i.e. not `planned`,
+ *   with a site-wide banner and status badges;
+ * - dev server and SHOW_DRAFTS=true: everything.
+ * Every entry is schema-validated in every build, whatever its status.
  */
+export const PREVIEW = import.meta.env.PUBLIC_PREVIEW === 'true';
 export const SHOW_DRAFTS = import.meta.env.DEV || import.meta.env.SHOW_DRAFTS === 'true';
 
 export function isVisible(entry: { collection?: string; data: { editorial: { status: string } } }): boolean {
   // Area hubs are structural pages: they exist from day one, even before their content is written.
   if (entry.collection === 'topics') return true;
-  return SHOW_DRAFTS || (PUBLIC_STATUSES as readonly string[]).includes(entry.data.editorial.status);
+  const status = entry.data.editorial.status;
+  if (SHOW_DRAFTS) return true;
+  if (PREVIEW) return status !== 'planned';
+  return (PUBLIC_STATUSES as readonly string[]).includes(status);
 }
 
 /**

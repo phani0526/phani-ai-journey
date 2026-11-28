@@ -4,17 +4,19 @@
  * prose, connections rail, sources and review line. Stage 3 adds the
  * type-specific body templates on top of this shell.
  */
+import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
 import Connections from '../components/Connections.astro';
 import SourceList from '../components/SourceList.astro';
 import EntityMeta from '../components/EntityMeta.astro';
+import TypeExtras from '../components/TypeExtras.astro';
 import { refOf, reviewDue, type AnyEntity } from '../lib/entities';
 import { COLLECTION_TO_TYPE } from '../lib/url';
 import { PUBLIC_STATUSES, familyOf } from '../data/vocab';
 import { t } from '../i18n/en';
 
-interface Props { entry: AnyEntity; }
-const { entry } = Astro.props;
+interface Props { entry: AnyEntity; placeholder?: boolean; }
+const { entry, placeholder = false } = Astro.props;
 const data = entry.data as any;
 const ed = data.editorial;
 const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(ed.status);
@@ -23,7 +25,7 @@ const family = area ? familyOf(area) : undefined;
 const due = reviewDue(ed);
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
-<BaseLayout title={data.title} description={data.summary}>
+<BaseLayout title={data.title} description={data.summary} noindex={placeholder}>
   <div class="entity">
     <article>
       <header class="entity-head" data-family={family}>
@@ -35,11 +37,18 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
         </p>
         <h1>{data.title}</h1>
         <EntityMeta entry={entry} />
-        {data.summary && <p class="lede">{data.summary}</p>}
+        {!placeholder && data.summary && <p class="lede">{data.summary}</p>}
       </header>
       {ed.status === 'needs-review' && <p class="callout callout-review">{t.underReview}</p>}
-      <div class="prose"><slot /></div>
-      <SourceList sources={data.sources ?? []} />
+      {placeholder ? (
+        <p class="placeholder"><strong>This page hasn't been written yet.</strong> It is part of the map so that other pages can link to it. Its connections are shown alongside.</p>
+      ) : (
+        <>
+          <TypeExtras entry={entry} />
+          <div class="prose"><slot /></div>
+          <SourceList sources={data.sources ?? []} />
+        </>
+      )}
       <p class="review-line">
         {ed.lastReviewed ? `Last reviewed ${fmt(ed.lastReviewed)}` : 'Not yet reviewed'}
         {due && ` · next review due ${fmt(due)}`}

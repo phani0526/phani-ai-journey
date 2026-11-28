@@ -1,0 +1,111 @@
+---
+title: Dartmouth Summer Research Project on Artificial Intelligence
+shortTitle: Dartmouth Workshop
+summary: >-
+  An eight-week summer workshop at Dartmouth College in 1956, proposed a year
+  earlier by McCarthy, Minsky, Rochester and Shannon. It gave the field its
+  name and brought its founders together for the first time.
+date:
+  start: "1956-06-18"
+  end: "1956-08-17"
+  precision: day
+  dateNote: >-
+    These are the dates usually given. Participants came and went, and few
+    stayed for the whole period, so some sources give only "summer 1956".
+category: meeting
+eras: [foundations, early-ai]
+lanes: [symbolic-ai]
+location: Dartmouth College, Hanover, New Hampshire, USA
+people:
+  - { ref: john-mccarthy, role: organizer }
+  - { ref: marvin-minsky, role: organizer }
+  - { ref: nathaniel-rochester, role: organizer }
+  - { ref: claude-shannon, role: organizer }
+  - { ref: ray-solomonoff, role: participant }
+  - { ref: oliver-selfridge, role: participant }
+  - { ref: trenchard-more, role: participant }
+  - { ref: arthur-samuel, role: participant }
+  - { ref: allen-newell, role: participant }
+  - { ref: herbert-simon, role: participant }
+organizations:
+  - { ref: dartmouth-college, role: host }
+  - { ref: rockefeller-foundation, role: funder }
+papers: [dartmouth-proposal-1955]
+keyIdeas: [artificial-intelligence, symbolic-ai]
+relations:
+  - { type: related_to, target: concept/logic-theorist, note: presented by Newell and Simon }
+topics: [classical-ai]
+depth: full
+editorial:
+  status: draft
+  confidence: medium
+  volatility: timeless
+  authors: [phani]
+  created: 2026-11-28
+sources:
+  - { ref: paper/dartmouth-proposal-1955 }
+  - { ref: moor-2006 }
+  - { ref: mccorduck-2004 }
+  - { ref: nilsson-2009 }
+  - { ref: philanthropy-roundtable-ai, note: grant amount }
+---
+import Callout from '../../components/Callout.astro';
+
+## Context
+
+By the mid-1950s a handful of researchers had working stored-program computers and a strong hunch that they could do more than arithmetic. Alan Turing had asked "Can machines think?" in 1950. Claude Shannon had written about chess-playing programs. Neural network models of the brain, following McCulloch and Pitts (1943), were being simulated. But the people pursuing these ideas were scattered across universities and companies, and the field had no name.[^nilsson]
+
+## What happened
+
+On 31 August 1955, John McCarthy (Dartmouth), Marvin Minsky (Harvard), Nathaniel Rochester (IBM) and Claude Shannon (Bell Labs) sent the Rockefeller Foundation a proposal. It began:
+
+> We propose that a 2 month, 10 man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College in Hanover, New Hampshire.[^proposal]
+
+This is the first known use of the phrase "artificial intelligence". McCarthy later said he chose it partly to keep the project distinct from cybernetics.[^mccorduck] The foundation funded the project with a grant of $7,500, less than the proposal's budget asked for.[^grant]
+
+The workshop took place over about eight weeks in the summer of 1956. It was not a conference with a fixed programme. People attended for different stretches, from a few days to the whole summer, and worked on their own problems in shared conversation.[^moor] Besides the four organisers, participants included Ray Solomonoff, Oliver Selfridge, Trenchard More, Arthur Samuel, and Allen Newell and Herbert Simon from the RAND Corporation and Carnegie Tech.
+
+Newell and Simon brought something nobody else had: a working program. Their [Logic Theorist](/concepts/logic-theorist/), written with Cliff Shaw, proved theorems from *Principia Mathematica* by searching through possible proof steps.[^nilsson]
+
+## The problem they set out to address
+
+The proposal's central claim was ambitious:
+
+> The study is to proceed on the basis of the conjecture that every aspect of learning or any other feature of intelligence can in principle be so precisely described that a machine can be made to simulate it.[^proposal]
+
+It listed seven topics: automatic computers, how a computer can be programmed to use a language, neuron nets, the theory of the size of a calculation, self-improvement, abstractions, and randomness and creativity. Language, learning, neural networks, efficiency and self-improvement have stayed central research questions ever since.
+
+## Key ideas
+
+- **Intelligence as a describable process.** The conjecture above is the founding bet of the field: that intelligence can be specified precisely enough to be reproduced by a machine.
+- **Symbol manipulation.** The Logic Theorist showed that a program could reason with symbols and search. This approach became [symbolic AI](/concepts/symbolic-ai/), the dominant direction for the next three decades.
+- **A shared agenda.** The proposal grouped problems that had been studied separately (language, learning, neural nets, creativity) under one name.
+
+## Why it mattered
+
+Dartmouth's importance is mostly what it started rather than what it produced. It named the field, gave a small group a shared identity, and set the agenda for research funding. Most of the leading American AI laboratories of the next two decades were founded by its participants: McCarthy and Minsky started the MIT AI project in 1959, McCarthy later founded the Stanford AI Laboratory, and Newell and Simon built the AI programme at Carnegie Tech, later Carnegie Mellon.[^nilsson]
+
+## What followed
+
+- 1956–1959: Newell, Shaw and Simon develop the General Problem Solver.
+- 1958: McCarthy designs the programming language [Lisp](/tools/lisp/), which became the main language of AI research for decades.
+- 1958: Frank Rosenblatt's perceptron brings neural networks to wide attention, a parallel thread to the symbolic approach.
+- 1960s: early optimism, with confident predictions about human-level AI within a generation, followed in the 1970s by funding cuts now called the first "AI winter".
+
+The 50th anniversary was marked by the AI@50 conference at Dartmouth in 2006.[^moor]
+
+## Disputed points
+
+<Callout type="disputed">
+**Was Dartmouth the "birth" of AI?** It is often called that, and it did give the field its name. But work on machine intelligence was already under way: Turing's 1950 paper, Shannon's chess program design, early neural network simulations, and the Logic Theorist itself, which was written before the workshop. Several participants later said the summer produced little new research. Historians generally treat it as a founding moment for the field as an organised discipline, not as the origin of the ideas.
+</Callout>
+
+<Callout type="note" label="Dates and attendance">
+The often-cited dates of 18 June to 17 August 1956 describe the period of the project, not a meeting everyone attended. Lists of participants also vary between sources, because some visitors stayed only briefly.
+</Callout>
+
+[^proposal]: J. McCarthy, M. L. Minsky, N. Rochester and C. E. Shannon, "A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence", 31 August 1955. Reprinted in *AI Magazine* 27(4), 2006.
+[^mccorduck]: Pamela McCorduck, *Machines Who Think* (2nd edition, 2004), ch. 5.
+[^grant]: Philanthropy Roundtable, almanac entry on the Rockefeller Foundation's 1955 grant. The amount should also be checked against the Rockefeller Foundation's 1956 annual report.
+[^moor]: James Moor, "The Dartmouth College Artificial Intelligence Conference: The Next Fifty Years", *AI Magazine* 27(4), 2006.
+[^nilsson]: Nils J. Nilsson, *The Quest for Artificial Intelligence* (2009), ch. 2–4.
