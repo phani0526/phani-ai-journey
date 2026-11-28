@@ -1,14 +1,24 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityCard from '../../components/EntityCard.astro';
 import { url } from '../../lib/url';
-import { t } from '../../i18n/en';
+import { AREA_FAMILIES } from '../../data/vocab';
 
-const topics = (await getCollection('topics')).sort((a, b) => a.data.order - b.data.order);
+const topics = new Map((await getCollection('topics')).map((tp) => [tp.id, tp]));
 ---
-<BaseLayout title={t.nav.learn}>
-  <h1>Topics</h1>
-  <ul class="card-list">
-    {topics.map((tp) => <li><a href={url(`/topics/${tp.id}/`)}>{tp.data.title}</a><p>{tp.data.summary}</p></li>)}
-  </ul>
+<BaseLayout title="Areas of AI" description="The areas of artificial intelligence, each with its own hub page.">
+  <header class="entity-head">
+    <p class="eyebrow">Areas</p>
+    <h1>The areas of AI</h1>
+    <p class="lede">Twenty-one areas, grouped into eight families. Concepts often belong to several areas; each one has a single page, listed under every area it belongs to.</p>
+  </header>
+  {Object.entries(AREA_FAMILIES).map(([fam, def]) => (
+    <section class="section" style="margin-top: var(--s-7)" aria-label={def.label} data-family={fam}>
+      <h2 class="eyebrow"><span class="dot" aria-hidden="true" />{def.label}</h2>
+      <ul class="cards">
+        {def.areas.map((a) => { const tp = topics.get(a)!; return <EntityCard href={url(`/topics/${a}/`)} title={tp.data.title} summary={tp.data.summary} family={fam} />; })}
+      </ul>
+    </section>
+  ))}
 </BaseLayout>

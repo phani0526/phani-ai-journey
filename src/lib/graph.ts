@@ -20,7 +20,7 @@ export interface Edge {
 type Ref = { collection: string; id: string };
 const TYPE_OF: Record<string, string> = {
   concepts: 'concept', events: 'event', people: 'person', papers: 'paper',
-  organizations: 'organization', quotes: 'quote', topics: 'topic',
+  organizations: 'organization', quotes: 'quote', topics: 'topic', tools: 'tool',
 };
 const r = (x: Ref) => `${TYPE_OF[x.collection]}/${x.id}`;
 
@@ -50,6 +50,15 @@ function fieldEdges(e: AnyEntity): Edge[] {
       d.organizations?.forEach((x: Ref) => add(r(x), 'published_by'));
       d.introduces?.forEach((x: Ref) => out.push({ from: r(x), to: from, type: 'introduced_in' }));
       d.followUps?.forEach((x: Ref) => out.push({ from: r(x), to: from, type: 'improves_on' }));
+      break;
+    case 'tools':
+      d.developer?.forEach((x: Ref) => add(r(x), 'developed_by'));
+      if (d.steward) add(r(d.steward), 'developed_by', 'steward');
+      d.implements?.forEach((x: Ref) => add(r(x), 'implements'));
+      d.builtOn?.forEach((x: Ref) => add(r(x), 'built_on'));
+      break;
+    case 'topics':
+      if (d.parent) add(r(d.parent), 'subarea_of');
       break;
     case 'quotes':
       add(r(d.speaker), 'said_by');
@@ -116,5 +125,24 @@ export async function connectionsOf(ref: string): Promise<Connection[]> {
     seen.add(key);
     out.push({ ref: other, entity: entities.get(other)!, label, note: e.note });
   }
+  return out;
+}
+
+/**
+ * Orders concepts so prerequisites come first (depends_on edges), keeping the
+ * input order among concepts with no dependency between them.
+ */
+export function prerequisiteOrder<T extends { id: string; data: { dependsOn?: { id: string }[] } }>(items: T[]): T[] {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const out: T[] = [];
+  const state = new Map<string, 'visiting' | 'done'>();
+  const visit = (i: T) => {
+    if (state.get(i.id) === 'done' || state.get(i.id) === 'visiting') return;
+    state.set(i.id, 'visiting');
+    for (const dep of i.data.dependsOn ?? []) { const d = byId.get(dep.id); if (d) visit(d); }
+    state.set(i.id, 'done');
+    out.push(i);
+  };
+  items.forEach(visit);
   return out;
 }

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EraRibbon from '../../components/EraRibbon.astro';
+import { visible } from '../../lib/entities';
+import { url } from '../../lib/url';
+import { ERA_SPANS } from '../../data/vocab';
+import { formatRange } from '../../lib/format';
+
+const events = (await visible('events')).sort((a, b) => a.data.date.start.localeCompare(b.data.date.start));
+---
+<BaseLayout title="History of AI" description="The history of artificial intelligence as overlapping eras and connected events.">
+  <header class="entity-head">
+    <p class="eyebrow">History</p>
+    <h1>The history of AI</h1>
+    <p class="lede">AI did not develop in a straight line. Approaches rose, fell out of favour and returned, often at the same time. The eras below are a map, not a verdict.</p>
+  </header>
+  <EraRibbon />
+  {Object.entries(ERA_SPANS).map(([id, era]) => {
+    const inEra = events.filter((e) => (e.data.eras as string[]).includes(id));
+    return (
+      <section class="section era" id={`era-${id}`} style="margin-top: var(--s-7)">
+        <div class="section-head"><h2>{era.label}</h2><p class="mono">{era.from}–{era.to ?? 'present'}</p></div>
+        {inEra.length > 0
+          ? <ol class="timeline">{inEra.map((e) => <li><span class="when">{formatRange(e.data.date)}</span><a href={url(`/events/${e.id}/`)}>{e.data.title}</a></li>)}</ol>
+          : <p class="placeholder">Events for this era are being researched.</p>}
+      </section>
+    );
+  })}
+</BaseLayout>
+<style>
+  .mono { font-family: var(--font-mono); }
+  .era { scroll-margin-top: 5rem; }
+</style>

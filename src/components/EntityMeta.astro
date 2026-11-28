@@ -1,0 +1,54 @@
+---
+/** Type-specific key facts shown under an entity's title. */
+import { getEntry } from 'astro:content';
+import type { AnyEntity } from '../lib/entities';
+import { formatDate, formatRange } from '../lib/format';
+
+interface Props { entry: AnyEntity; }
+const { entry } = Astro.props;
+const d = entry.data as any;
+const facts: { k: string; v: string }[] = [];
+const titles = async (col: any, refs: { id: string }[]) =>
+  (await Promise.all(refs.map(async (r) => (await getEntry(col, r.id))?.data.title ?? r.id))).join(', ');
+
+switch (entry.collection) {
+  case 'people':
+    if (d.born) facts.push({ k: 'Born', v: `${formatDate(d.born.date)}${d.born.place ? `, ${d.born.place}` : ''}` });
+    if (d.died) facts.push({ k: 'Died', v: `${formatDate(d.died.date)}${d.died.place ? `, ${d.died.place}` : ''}` });
+    if (d.fields?.length) facts.push({ k: 'Fields', v: d.fields.map((f: string) => f.replace(/-/g, ' ')).join(', ') });
+    break;
+  case 'events':
+    facts.push({ k: 'Date', v: formatRange(d.date) });
+    if (d.location) facts.push({ k: 'Where', v: d.location });
+    facts.push({ k: 'Type', v: d.category });
+    break;
+  case 'papers':
+    facts.push({ k: 'Year', v: String(d.year) });
+    if (d.venue) facts.push({ k: 'Venue', v: d.venue });
+    facts.push({ k: 'Authors', v: await titles('people', d.authors) });
+    if (d.identifiers?.arxiv) facts.push({ k: 'arXiv', v: d.identifiers.arxiv });
+    break;
+  case 'concepts':
+    facts.push({ k: 'Kind', v: d.kind.replace(/-/g, ' ') });
+    facts.push({ k: 'Area', v: (await getEntry('topics', d.primaryTopic))?.data.title ?? d.primaryTopic });
+    if (d.levels?.length) facts.push({ k: 'Levels', v: d.levels.join(' · ') });
+    break;
+  case 'tools':
+    facts.push({ k: 'Kind', v: d.kind });
+    if (d.firstReleased) facts.push({ k: 'First released', v: formatRange(d.firstReleased) });
+    if (d.developer?.length) facts.push({ k: 'Developed by', v: await titles('organizations', d.developer) });
+    if (d.license) facts.push({ k: 'License', v: d.license });
+    facts.push({ k: 'Status', v: d.lifecycle });
+    break;
+  case 'organizations':
+    facts.push({ k: 'Kind', v: d.kind });
+    if (d.founded) facts.push({ k: 'Founded', v: String(d.founded) });
+    if (d.location) facts.push({ k: 'Location', v: d.location });
+    break;
+}
+---
+{facts.length > 0 && (
+  <dl class="meta">
+    {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+  </dl>
+)}

@@ -1,0 +1,17 @@
+---
+import { entityUrl } from '../lib/url';
+interface Props { href?: string; entityRef?: string; title: string; summary?: string; eyebrow?: string; family?: string; planned?: boolean; tags?: string[]; }
+const { href, entityRef, title, summary, eyebrow, family, planned = false, tags = [] } = Astro.props;
+const link = planned ? undefined : href ?? (entityRef ? entityUrl(entityRef) : undefined);
+---
+<li class:list={['card', { 'is-planned': planned }]} data-family={family}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h3>{link ? <a href={link}>{title}</a> : title}</h3>
+  {summary && <p>{summary}</p>}
+  {(tags.length > 0 || planned) && (
+    <div class="card-foot">
+      {planned && <span class="badge badge-status">planned</span>}
+      {tags.map((t) => <span class="badge">{t}</span>)}
+    </div>
+  )}
+</li>

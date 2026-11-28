@@ -1,12 +1,35 @@
 ---
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/components.css';
+import Logo from '../components/Logo.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { url } from '../lib/url';
 import { t } from '../i18n/en';
 
 interface Props { title?: string; description?: string; }
-const { title, description = t.tagline } = Astro.props;
-const fullTitle = title ? `${title} · ${t.siteName}` : t.siteName;
+const { title, description = t.description } = Astro.props;
+const fullTitle = title ? `${title} · ${t.siteName}` : `${t.siteName}: ${t.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const nav = [
+  { href: '/topics/', label: t.nav.areas },
+  { href: '/history/', label: t.nav.history },
+  { href: '/concepts/', label: t.nav.concepts },
+  { href: '/people/', label: t.nav.people },
+  { href: '/papers/', label: t.nav.papers },
+  { href: '/tools/', label: t.nav.tools },
+];
+const here = Astro.url.pathname;
+const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -17,26 +40,49 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      try { const m = localStorage.getItem('theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="brand" href={url('/')}>{t.siteName}</a>
-      <nav aria-label="Primary">
-        <ul>
-          <li><a href={url('/topics/')}>{t.nav.learn}</a></li>
-          <li><a href={url('/events/')}>{t.nav.history}</a></li>
-          <li><a href={url('/people/')}>{t.nav.people}</a></li>
-          <li><a href={url('/papers/')}>{t.nav.papers}</a></li>
-          <li><a href={url('/concepts/')}>Concepts</a></li>
-        </ul>
-      </nav>
+      <div class="wrap">
+        <a class="brand" href={url('/')}><Logo />{t.siteName}<small>1950 →</small></a>
+        <nav class="nav" aria-label="Primary">
+          <ul>{nav.map((n) => <li><a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+          <ThemeToggle />
+        </nav>
+        <details class="menu">
+          <summary>Menu</summary>
+          <nav class="menu-panel" aria-label="Primary (mobile)">
+            <ul>{nav.map((n) => <li><a href={url(n.href)} aria-current={current(n.href)}>{n.label}</a></li>)}</ul>
+          </nav>
+        </details>
+      </div>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main"><div class="wrap"><slot /></div></main>
     <footer class="site-footer">
-      <p>{t.tagline} Part of Phani AI Journey: Learning with AI.</p>
+      <div class="wrap">
+        <div>
+          <p><strong>{t.siteName}</strong>: {t.tagline}</p>
+          <p>{t.footerNote}</p>
+          <p>Part of Phani AI Journey: Learning with AI.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul>
+            {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+            <li><a href="https://github.com/phani0526/phani-ai-journey">Source on GitHub</a></li>
+            <li><a href="https://github.com/phani0526/phani-ai-journey/issues">Report an error</a></li>
+          </ul>
+        </nav>
+      </div>
     </footer>
   </body>
 </html>

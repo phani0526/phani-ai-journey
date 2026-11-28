@@ -2,7 +2,8 @@
 title: Transformer
 summary: >-
   A neural network architecture that processes sequences using attention
-  instead of recurrence. It is the basis of today's large language models.
+  instead of recurrence. Introduced in 2017, it became the basis of large
+  language models.
 kind: architecture
 primaryTopic: deep-learning
 topics: [deep-learning, nlp, generative-ai, llms]
@@ -37,6 +38,6 @@ sources:
 ## Historical context
 ## Common misconceptions
 ## Limitations
-## Modern applications
+## Applications
 ## Connection to Agentic AI
 ## Further reading

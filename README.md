@@ -18,13 +18,14 @@ Part of **Phani AI Journey: Learning with AI**.
 - [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md): the project vision.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): taxonomy, entity types, relationship schema,
   editorial governance and technical architecture.
+- [`docs/DESIGN.md`](docs/DESIGN.md): the design system (type, colour, components, accessibility).
 - [`docs/decisions/`](docs/decisions/): short records of significant decisions.
 
 ## How it works
 
 - **Astro**, built to static HTML and deployed to GitHub Pages by GitHub Actions.
 - **One file per entity** in `src/content/<type>/` (concepts, events, people, papers,
-  organizations, quotes, topics). Prose in Markdown, structured fields in frontmatter.
+  organizations, tools, quotes, topics). Prose in Markdown, structured fields in frontmatter.
 - **Schemas** in `src/content.config.ts` validate every record on every build. Broken
   cross-references, missing required fields and unsourced published pages fail the build.
 - **Relationships** are written once on the entity, and `src/lib/graph.ts` computes the reverse
@@ -32,6 +33,8 @@ Part of **Phani AI Journey: Learning with AI**.
 - **Editorial status** controls visibility: production shows only `published` and
   `needs-review` entries.
 - **Shared bibliography** in `src/data/sources/`.
+- **Durability checks**: `npm run lint:time` rejects undated phrases such as "currently" or
+  "state of the art" so pages stay accurate for years.
 - **Controlled vocabularies** (topics, eras, timeline lanes, edge types) in `src/data/vocab.ts`.
 
 ## Working locally
