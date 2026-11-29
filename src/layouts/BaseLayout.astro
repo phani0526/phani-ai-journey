@@ -28,6 +28,7 @@ const nav = [
   { href: '/people/', label: t.nav.people },
   { href: '/papers/', label: t.nav.papers },
   { href: '/tools/', label: t.nav.tools },
+  { href: '/paths/', label: t.nav.paths },
 ];
 const here = Astro.url.pathname;
 const current = (href: string) => here.startsWith(url(href)) ? 'page' : undefined;
