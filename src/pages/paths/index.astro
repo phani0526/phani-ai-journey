@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import { url } from '../../lib/url';
+
+const paths = (await getCollection('paths')).sort((a, b) => a.data.steps.length - b.data.steps.length || a.data.title.localeCompare(b.data.title));
+---
+<BaseLayout title="Learning paths" description="Guided routes through the field, one page at a time.">
+  <header class="entity-head">
+    <p class="eyebrow">Learn</p>
+    <h1>Learning paths</h1>
+    <p class="lede">Guided routes through the guide. Each path is an ordered list of pages, with a note on why each stop matters and what it prepares you for.</p>
+  </header>
+  <ul class="cards">
+    {paths.map((p) => (
+      <EntityCard href={url(`/paths/${p.id}/`)} title={p.data.title} summary={p.data.summary}
+        eyebrow={`${p.data.level} · ${p.data.steps.length} stops${p.data.estimatedMinutes ? ` · about ${Math.round(p.data.estimatedMinutes / 15) * 15} min` : ''}`} />
+    ))}
+  </ul>
+</BaseLayout>

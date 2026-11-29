@@ -14,14 +14,14 @@ const journey: { label: string; ref?: string }[] = [
   { label: 'Alan Turing', ref: 'person/alan-turing' },
   { label: 'The origins of AI', ref: 'event/dartmouth-summer-research-project-1956' },
   { label: 'Symbolic AI', ref: 'concept/symbolic-ai' },
-  { label: 'Neural networks', ref: 'topic/deep-learning' },
-  { label: 'Machine learning', ref: 'topic/machine-learning' },
-  { label: 'Deep learning', ref: 'topic/deep-learning' },
+  { label: 'Neural networks', ref: 'concept/neural-network' },
+  { label: 'Machine learning', ref: 'concept/machine-learning' },
+  { label: 'Deep learning', ref: 'concept/deep-learning' },
   { label: 'Transformers', ref: 'concept/transformer' },
   { label: 'Large language models', ref: 'concept/large-language-model' },
-  { label: 'Tool calling' },
+  { label: 'Tool calling', ref: 'concept/tool-calling' },
   { label: 'Agentic AI', ref: 'topic/agentic-ai' },
-  { label: 'Agent security', ref: 'topic/security' },
+  { label: 'Agent security', ref: 'concept/prompt-injection' },
   { label: 'The AGI debate', ref: 'topic/agi-and-future' },
 ];
 const stops = journey.map((s) => {
@@ -47,6 +47,7 @@ const principles = [
     <div class="hero-actions">
       <a class="btn btn-primary" href={url('/topics/')}>Explore the areas</a>
       <a class="btn" href={url('/history/')}>Follow the history</a>
+      <a class="btn" href={url('/paths/')}>Start a learning path</a>
     </div>
   </section>
 
@@ -81,7 +82,7 @@ const principles = [
   <section class="section" aria-labelledby="journey-h">
     <div class="section-head">
       <h2 id="journey-h">From Turing to agents</h2>
-      <p>One connected route through the field. Stops light up as their pages are published.</p>
+      <p>One connected route through the field. Stops light up as their pages are written. <a href={url('/paths/from-turing-to-agents/')}>Follow the full path</a> or <a href={url('/paths/')}>see all learning paths</a>.</p>
     </div>
     <ol class="journey">
       {stops.map((s, i) => (

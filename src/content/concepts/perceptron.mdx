@@ -1,0 +1,35 @@
+---
+title: "Perceptron"
+summary: "The simplest learning neural network: a single artificial neuron that adjusts its weights from labelled examples to separate two classes. Introduced by Frank Rosenblatt in 1958."
+kind: "algorithm"
+primaryTopic: "deep-learning"
+topics: ["deep-learning", "machine-learning"]
+levels: ["beginner", "intermediate"]
+introducedIn: "rosenblatt-1958"
+dependsOn: ["artificial-neuron"]
+relations: [{"type": "enables", "target": "concept/neural-network"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "timeless", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/rosenblatt-1958"}, {"ref": "goodfellow-2016"}]
+---
+import Depth from '../../components/Depth.astro';
+
+## What is it?
+
+A perceptron takes several numeric inputs, multiplies each by a weight, adds them up, and outputs 1 if the total is above a threshold and 0 otherwise. It is a yes/no classifier. What made it remarkable in 1958 was that it **learned** its weights: whenever it made a mistake on a training example, it adjusted them slightly toward the right answer.[^r]
+
+## How it learns
+
+For each training example: compute the output; if it is wrong, add the input (scaled by a small learning rate) to the weights when the answer should have been 1, or subtract it when it should have been 0. Rosenblatt's convergence theorem shows this procedure always finds a separating set of weights if one exists.
+
+<Depth level="intermediate" title="The XOR problem">
+
+A single perceptron draws a straight line (in general, a flat hyperplane) through its input space and puts one class on each side. Some patterns cannot be split by any straight line. The classic example is XOR: output 1 when exactly one of two inputs is 1. Points (0,1) and (1,0) must be on one side, (0,0) and (1,1) on the other, which no single line can do. Minsky and Papert's [*Perceptrons*](/events/perceptrons-book-1969/) (1969) analysed such limits rigorously. Adding a hidden layer solves XOR, but training hidden layers required [backpropagation](/concepts/backpropagation/).
+
+</Depth>
+
+## Legacy
+
+Every unit in a modern [neural network](/concepts/neural-network/) is a descendant of the perceptron, with a smooth activation function in place of the hard threshold so that gradients can be computed.
+
+[^r]: F. Rosenblatt, "The Perceptron", *Psychological Review* 65(6), 1958.

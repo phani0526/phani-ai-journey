@@ -1,0 +1,7 @@
+type: book
+title: "Deep Learning"
+authors: ["Ian Goodfellow", "Yoshua Bengio", "Aaron Courville"]
+year: 2016
+publisher: MIT Press
+url: https://www.deeplearningbook.org/
+reliability: authoritative-secondary

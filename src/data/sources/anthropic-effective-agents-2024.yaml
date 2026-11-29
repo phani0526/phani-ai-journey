@@ -1,0 +1,7 @@
+type: website
+title: "Building effective agents"
+authors: ["Erik Schluntz", "Barry Zhang"]
+year: 2024
+url: https://www.anthropic.com/engineering/building-effective-agents
+reliability: primary
+note: "Practitioner guidance from a model developer; source for the workflow/agent distinction."

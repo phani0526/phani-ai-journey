@@ -6,7 +6,7 @@ export const en = {
     'A connected, sourced field guide to artificial intelligence: its history, people, research papers, concepts and tools, from 1950 onward.',
   footerNote:
     'Every claim is sourced and every page is dated. Time-sensitive statements are marked with the date they were true.',
-  nav: { areas: 'Areas', history: 'History', concepts: 'Concepts', people: 'People', papers: 'Papers', tools: 'Tools' },
+  nav: { areas: 'Areas', history: 'History', concepts: 'Concepts', people: 'People', papers: 'Papers', tools: 'Tools', paths: 'Paths' },
   types: {
     concept: 'Concept', event: 'Event', person: 'Person', paper: 'Paper',
     organization: 'Organization', quote: 'Quote', topic: 'Area', tool: 'Tool',

@@ -1,0 +1,46 @@
+---
+title: "Model Context Protocol (MCP)"
+summary: "An open protocol, introduced in 2024, that standardises how AI applications connect to tools and data sources."
+kind: "protocol"
+primaryTopic: "agentic-ai"
+topics: ["agentic-ai", "infrastructure"]
+aliases: ["MCP"]
+levels: ["beginner", "intermediate"]
+dependsOn: ["tool-calling"]
+relations: [{"type": "introduced_in", "target": "event/model-context-protocol-2024"}, {"type": "depends_on", "target": "concept/tool-calling"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "volatile", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "anthropic-mcp-2024"}, {"ref": "mcp-specification"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+Before a common standard, every AI application that wanted to use, say, a calendar or a code repository needed its own custom integration, and every tool had to be wired separately into every application. The **Model Context Protocol** defines one way to do it. A tool or data source is wrapped once as an **MCP server**; any application that speaks the protocol (an **MCP client**, such as a chat app, an IDE or an agent) can connect to it.
+
+The comparison often made is to a universal connector port: one plug shape, many devices.
+
+## How does it work?
+
+An MCP server offers three main kinds of thing to the application:[^spec]
+
+- **Tools**: actions the model can call, such as "create issue" or "run query".
+- **Resources**: data the application can read into context, such as files or records.
+- **Prompts**: reusable templates a user can pick.
+
+Client and server exchange JSON-RPC messages, either over standard input and output for a server running on the same machine, or over HTTP for a remote one. The application stays in charge: it decides which servers to connect, shows tool calls to the user, and asks for approval where needed.
+
+## History
+
+Anthropic announced MCP as an open standard on 25 November 2024, with an initial specification, software development kits, and example servers.[^anthropic] Other AI developers and tool makers adopted it during 2025.
+
+<Callout type="asof" date="2026-11">
+MCP is supported by many AI applications and model providers, and thousands of MCP servers exist. The specification is versioned by date and still evolving, notably around authorisation for remote servers; check the current version before relying on details.
+</Callout>
+
+## Security
+
+Connecting a model to a server means trusting what that server says. A server's tool descriptions are read by the model, so a malicious or compromised server can try to steer it, a risk called [tool poisoning](/concepts/tool-poisoning/). Treat MCP servers like any other software dependency: install only from sources you trust, grant the [least privilege](/concepts/least-privilege/) needed, and keep humans in the loop for consequential actions.
+
+[^anthropic]: Anthropic, "Introducing the Model Context Protocol" (25 November 2024).
+[^spec]: Model Context Protocol specification, modelcontextprotocol.io.

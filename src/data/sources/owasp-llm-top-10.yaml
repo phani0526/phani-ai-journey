@@ -1,0 +1,7 @@
+type: website
+title: "OWASP Top 10 for Large Language Model Applications"
+authors: ["OWASP GenAI Security Project"]
+year: 2025
+url: https://genai.owasp.org/llm-top-10/
+reliability: authoritative-secondary
+note: "Versioned list; numbering changes between editions."

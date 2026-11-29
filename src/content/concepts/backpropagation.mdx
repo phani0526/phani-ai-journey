@@ -1,0 +1,51 @@
+---
+title: "Backpropagation"
+summary: "The algorithm that trains neural networks by computing, layer by layer from the output backwards, how much each weight contributed to the error."
+kind: "algorithm"
+primaryTopic: "deep-learning"
+topics: ["deep-learning", "machine-learning", "foundations"]
+aliases: ["Backprop", "Backward propagation of errors"]
+levels: ["beginner", "intermediate", "advanced"]
+introducedIn: "rumelhart-hinton-williams-1986"
+dependsOn: ["neural-network", "gradient-descent", "loss-function"]
+relations: [{"type": "enables", "target": "concept/deep-learning"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "timeless", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/rumelhart-hinton-williams-1986"}, {"ref": "goodfellow-2016"}, {"ref": "schmidhuber-2015"}]
+---
+import Depth from '../../components/Depth.astro';
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+Training a [neural network](/concepts/neural-network/) means adjusting millions or billions of weights so its outputs get closer to the right answers. To do that, you need to know, for each weight, whether increasing it would make the error bigger or smaller, and by how much. Backpropagation computes exactly this, for all weights at once, in roughly the time it takes to run the network forwards once.
+
+## How it works
+
+1. **Forward pass**: run an example through the network and measure the error with a [loss function](/concepts/loss-function/).
+2. **Backward pass**: starting at the output, work backwards layer by layer, using the chain rule of calculus to compute how the error changes with respect to each layer's outputs and weights.
+3. **Update**: [gradient descent](/concepts/gradient-descent/) moves every weight a small step in the direction that reduces the error.
+
+<Depth level="advanced" title="The chain rule, layer by layer">
+
+For a network computing $\hat y = f_L(\dots f_2(f_1(x)))$ with loss $\mathcal{L}(\hat y, y)$, write $h_\ell$ for the output of layer $\ell$. The chain rule gives
+
+$$
+\frac{\partial \mathcal{L}}{\partial h_{\ell-1}} = \frac{\partial \mathcal{L}}{\partial h_\ell}\,\frac{\partial h_\ell}{\partial h_{\ell-1}}
+$$
+
+so the gradient at each layer is computed from the gradient at the layer above. The gradient with respect to a layer's weights follows from the same quantity. Computing these products from the output backwards, rather than from the input forwards, is what makes it efficient when there are many parameters and one scalar loss. In general form it is reverse-mode automatic differentiation, which libraries such as [PyTorch](/tools/pytorch/) implement for arbitrary programs.[^g]
+
+</Depth>
+
+## History
+
+<Callout type="disputed">
+The 1986 *Nature* paper by Rumelhart, Hinton and Williams made backpropagation famous for training neural networks with hidden layers, but the mathematics has earlier roots: Seppo Linnainmaa's 1970 description of reverse-mode automatic differentiation, and Paul Werbos's proposal in the 1970s to use it for neural networks. Credit is contested; see the [1986 event](/events/backpropagation-popularised-1986/).
+</Callout>
+
+## Limitations
+
+In very deep or recurrent networks, the repeated multiplications can make gradients shrink towards zero or blow up (the [vanishing gradient problem](/concepts/vanishing-gradient/)). Techniques such as careful initialisation, ReLU activations, residual connections and [LSTMs](/concepts/long-short-term-memory/) were developed to address this.
+
+[^g]: Ian Goodfellow, Yoshua Bengio and Aaron Courville, *Deep Learning* (2016), section 6.5.

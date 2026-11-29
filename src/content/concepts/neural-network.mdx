@@ -1,0 +1,44 @@
+---
+title: "Neural network"
+summary: "A computing system made of many simple connected units (\"neurons\") whose connection strengths are adjusted by learning from data. Neural networks are the basis of deep learning."
+kind: "architecture"
+primaryTopic: "deep-learning"
+topics: ["deep-learning", "machine-learning"]
+aliases: ["Artificial neural network", "ANN"]
+levels: ["beginner", "intermediate", "advanced"]
+dependsOn: ["artificial-neuron", "activation-function"]
+relations: [{"type": "enables", "target": "concept/deep-learning"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "stable", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "goodfellow-2016"}, {"ref": "d2l-2023"}]
+---
+import Depth from '../../components/Depth.astro';
+
+## What is it?
+
+A neural network is a way of computing an output from an input by passing numbers through layers of simple units. Each unit takes a weighted sum of its inputs, applies a simple non-linear function, and passes the result on. The weights start random and are adjusted during training so that the network's outputs match examples, such as images paired with labels.
+
+The idea was loosely inspired by neurons in the brain, starting with the [McCulloch–Pitts model](/events/mcculloch-pitts-neuron-1943/) of 1943, but modern networks are mathematical tools, not models of biology.
+
+## How it works
+
+1. **Layers.** An input layer receives the data, one or more hidden layers transform it, and an output layer produces the answer.
+2. **Forward pass.** Each unit computes a weighted sum of its inputs and applies an [activation function](/concepts/activation-function/).
+3. **Loss.** A [loss function](/concepts/loss-function/) measures how wrong the output is.
+4. **Learning.** [Backpropagation](/concepts/backpropagation/) computes how each weight affected the loss, and [gradient descent](/concepts/gradient-descent/) nudges every weight to reduce it. Repeated over many examples, the network improves.
+
+<Depth level="advanced" title="A layer in equations">
+
+A fully connected layer maps an input vector $x$ to an output $h = \sigma(Wx + b)$, where $W$ is a matrix of weights, $b$ a vector of biases and $\sigma$ a non-linear activation function such as ReLU, $\sigma(z) = \max(0, z)$. Stacking layers composes these functions. Without the non-linearity, any stack of layers would collapse into a single linear map; with it, a network with enough hidden units can approximate any continuous function on a bounded domain (the universal approximation theorem), although that theorem says nothing about how easy such a network is to find by training.[^g]
+
+</Depth>
+
+## Kinds of network
+
+Different architectures build in different assumptions: [convolutional networks](/concepts/convolutional-neural-network/) for images, [recurrent networks](/concepts/recurrent-neural-network/) and [LSTMs](/concepts/long-short-term-memory/) for sequences, and [Transformers](/concepts/transformer/) for sequences and much else.
+
+## History
+
+Neural networks have risen and fallen in popularity several times: early enthusiasm with the [perceptron](/events/perceptron-1958/) (1958), a decline after [*Perceptrons*](/events/perceptrons-book-1969/) (1969), revival with [backpropagation](/events/backpropagation-popularised-1986/) (1986), and dominance after [AlexNet](/events/alexnet-imagenet-2012/) (2012).
+
+[^g]: Ian Goodfellow, Yoshua Bengio and Aaron Courville, *Deep Learning* (2016), ch. 6.

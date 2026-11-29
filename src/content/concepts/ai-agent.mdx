@@ -1,0 +1,89 @@
+---
+title: "AI agent"
+summary: "A system that pursues a goal over several steps: it decides what to do, takes actions through tools, observes the results and decides again."
+kind: "idea"
+primaryTopic: "agentic-ai"
+topics: ["agentic-ai", "llms", "classical-ai"]
+aliases: ["Agent", "LLM agent", "Autonomous agent"]
+levels: ["beginner", "intermediate", "advanced"]
+dependsOn: ["large-language-model", "tool-calling", "agent-loop"]
+relations: [{"type": "depends_on", "target": "concept/large-language-model"}, {"type": "contrasts_with", "target": "concept/agent-workflow", "note": "an agent chooses its own steps; a workflow follows steps fixed in code"}]
+depth: "full"
+editorial: {"status": "draft", "confidence": "high", "volatility": "evolving", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "russell-norvig-2020", "locator": "ch. 2"}, {"ref": "anthropic-effective-agents-2024"}, {"ref": "paper/react-2022"}]
+---
+import Callout from '../../components/Callout.astro';
+import Depth from '../../components/Depth.astro';
+
+## What is it?
+
+An **agent** is anything that perceives its surroundings and acts on them to reach a goal. A thermostat is a very simple agent. A chess program is a more capable one. In the 2020s the word took on a narrower everyday meaning: an **AI agent** is usually a [large language model](/concepts/large-language-model/) placed in a loop, given a goal and a set of tools, and left to decide for itself which steps to take.
+
+Ask a chat model "what's the weather in Hyderabad?" and it can only answer from what it learned in training. Give an agent the same question and a weather tool, and it can call the tool, read the result and answer with the actual forecast. Give it a harder goal, such as "fix the failing test in this repository", and it may read files, run the tests, edit code and run the tests again, many times, before it reports back.
+
+## Why does it exist?
+
+The idea of an agent is as old as the field. Russell and Norvig's standard textbook has defined AI as the study of agents since its first edition in 1995: systems that map what they perceive to actions.[^aima] [Planning](/concepts/planning/) systems, robots and game-playing programs are all agents in this sense.
+
+What was missing for decades was a general way for one system to handle open-ended tasks described in plain language. Large language models supplied it. Once a model could read a goal, write a plan and produce structured [tool calls](/concepts/tool-calling/), the same model could act in many different environments without being rebuilt for each one.
+
+## How does it work?
+
+Almost every LLM agent follows the same cycle, the [agent loop](/concepts/agent-loop/):
+
+1. **Read the situation.** The model receives the goal, the instructions, the tools it may use, and everything that has happened so far.
+2. **Decide.** It either answers, or chooses a tool and the arguments to call it with.
+3. **Act.** The surrounding program (the *harness*) runs the tool. The model itself never runs anything; it only asks.
+4. **Observe.** The tool's result is added to the model's context.
+5. **Repeat** until the goal is reached, a limit is hit, or a person needs to step in.
+
+The model supplies judgement. The harness supplies everything else: the tools, the permissions, the memory, the limits, and the points where a [human stays in the loop](/concepts/human-in-the-loop/).
+
+<Depth level="intermediate" title="Agents versus workflows">
+
+Not every system that uses a model and tools is an agent. A useful distinction separates **[workflows](/concepts/agent-workflow/)**, where a programmer fixes the sequence of steps in code and the model fills in each step, from **agents**, where the model decides the steps itself.[^effective] Workflows are more predictable and cheaper; agents are more flexible and suit tasks whose steps can't be known in advance. Many real systems mix the two.
+
+A common piece of advice is to start with the simplest design that works, and add autonomy only where it pays for itself.
+
+</Depth>
+
+<Depth level="advanced" title="Reasoning and acting together">
+
+The ReAct method (2022) showed that interleaving written reasoning ("I should look up X first") with actions and observations made language models better at multi-step tasks than reasoning alone or acting alone.[^react] Most agent designs since follow this pattern in some form, though models trained specifically for tool use often do the reasoning internally rather than as visible text.
+
+Agents can be built from several models: a planner and workers, a writer and a reviewer, or a team of specialists. These are [multi-agent systems](/concepts/multi-agent-system/). More agents add cost and new ways to fail, so they help mainly when the work genuinely splits into parallel or independent parts.
+
+</Depth>
+
+## Practical example
+
+A coding agent asked to "add a dark mode to this website" might: list the project's files; read the stylesheet; search for colour values; write a new set of colour variables; run the build to check for errors; take a screenshot to check the result; fix a contrast problem it notices; and finally summarise what it changed. No one wrote that sequence in advance. The model chose each step after seeing the result of the last.
+
+## Historical context
+
+Early agents were hand-built for one environment: Shakey the robot (1966–1972) planned routes through rooms; game programs searched through moves. Reinforcement learning produced agents that learned their own behaviour, such as [AlphaGo](/events/alphago-defeats-lee-sedol-2016/). From 2022, papers such as ReAct and Toolformer showed language models using tools,[^react] and commercial APIs added [function calling](/events/function-calling-api-2023/) in 2023. Open standards for connecting agents to tools, such as the [Model Context Protocol](/concepts/model-context-protocol/) (2024), followed.
+
+## Common misconceptions
+
+- **"An agent is a different kind of model."** Usually it is an ordinary language model. What makes it an agent is the loop, the tools and the freedom to choose its own steps.
+- **"The model runs the tools."** The model only writes a request. The harness decides whether to run it, which is where permissions and safety checks live.
+- **"More autonomy is always better."** Autonomy adds risk and cost. Good agent design gives a system exactly the freedom and access its task needs, the principle of [least privilege](/concepts/least-privilege/).
+
+## Limitations
+
+- **Errors compound.** A small mistake early in a long task can derail everything after it.
+- **Context is finite.** Long tasks produce more history than the model can attend to, so agents need [memory and context management](/concepts/context-engineering/).
+- **Security.** An agent that reads untrusted content and can take actions is exposed to [prompt injection](/concepts/prompt-injection/).
+- **Hard to evaluate.** The same agent can succeed or fail depending on its environment, so [evaluating agents](/concepts/agent-evaluation/) needs realistic tasks and many runs.
+
+<Callout type="asof" date="2026-11">
+Coding agents, research agents that search and summarise the web, and agents that operate a computer's screen and keyboard are in wide use. Reliability over long tasks, cost, and security remain the main open problems.
+</Callout>
+
+## Connection to the rest of the guide
+
+Agents bring together most of the field: [language models](/topics/llms/) for judgement, [planning](/concepts/planning/) and [search](/concepts/search-algorithms/) from classical AI, [reinforcement learning](/topics/reinforcement-learning/) for training models to act, and [AI security](/topics/security/) for keeping them safe. See the [Agentic AI](/topics/agentic-ai/) area for everything on this topic.
+
+[^aima]: Stuart Russell and Peter Norvig, *Artificial Intelligence: A Modern Approach*, 4th edition (2020), ch. 2, "Intelligent Agents".
+[^effective]: Erik Schluntz and Barry Zhang, "Building effective agents", Anthropic (December 2024).
+[^react]: S. Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models", arXiv:2210.03629 (2022); ICLR 2023.

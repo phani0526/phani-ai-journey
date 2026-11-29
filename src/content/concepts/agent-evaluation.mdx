@@ -1,0 +1,39 @@
+---
+title: "Evaluating agents"
+summary: "How to measure whether an AI agent does its job: realistic tasks, automatic checks of the outcome, and many runs to capture variation."
+kind: "technique"
+primaryTopic: "agentic-ai"
+topics: ["agentic-ai", "data-and-evaluation"]
+aliases: ["Agent evals", "Agent benchmarks"]
+levels: ["beginner", "intermediate"]
+dependsOn: ["ai-agent", "benchmark-dataset"]
+relations: []
+depth: "standard"
+editorial: {"status": "draft", "confidence": "medium", "volatility": "volatile", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/swe-bench-2023"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+Testing a classifier is relatively simple: compare its answers with the right answers. Testing an agent is harder, because it takes many steps, its environment changes as it acts, and it can reach the right result by many routes, or the wrong one by a plausible-looking route.
+
+Agent evaluation therefore focuses on **outcomes in realistic environments**: give the agent a task in a sandbox, let it work, then check the end state automatically. Did the tests pass? Is the right record in the database? Was the file left untouched?
+
+## Examples of agent benchmarks
+
+- **SWE-bench** (2023) gives a model real issues from open-source Python projects on GitHub, and checks whether its code change makes the project's own tests pass.[^swe]
+- Other benchmarks test web browsing, operating a computer's interface, customer-service conversations with tool use, and long research tasks.
+
+## Things to watch
+
+- **Run many times.** Agents are not deterministic; one success proves little. Report how often a task succeeds.
+- **Check the path, not just the end.** An agent can pass by doing something unacceptable, such as deleting a failing test. Review transcripts.
+- **[Contamination](/concepts/benchmark-contamination/).** Public benchmark tasks can leak into training data.
+- **Cost and time** matter as well as accuracy.
+
+<Callout type="asof" date="2026-11">
+Benchmark scores for agents change quickly as new models are released, and several popular benchmarks have been revised after problems were found in their tasks. Treat any single published score as a snapshot.
+</Callout>
+
+[^swe]: C. E. Jimenez et al., "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?", arXiv:2310.06770 (2023); ICLR 2024.

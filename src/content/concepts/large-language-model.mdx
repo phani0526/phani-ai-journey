@@ -1,0 +1,48 @@
+---
+title: "Large language model"
+summary: "A neural network, usually a Transformer, trained on very large amounts of text to predict the next token. Scaled up, such models can write, answer questions, translate, code and follow instructions."
+kind: "model-family"
+primaryTopic: "llms"
+topics: ["llms", "nlp", "generative-ai", "agentic-ai"]
+aliases: ["LLM"]
+levels: ["beginner", "intermediate"]
+dependsOn: ["transformer", "next-token-prediction", "tokenization"]
+relations: [{"type": "related_to", "target": "concept/in-context-learning"}, {"type": "related_to", "target": "concept/hallucination"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "stable", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/brown-2020-gpt3"}, {"ref": "paper/attention-is-all-you-need-2017"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What is it?
+
+A large language model (LLM) is a neural network trained to predict the next piece of text. Given "The capital of France is", it assigns probabilities to every possible next token and picks one, then repeats. Trained on a huge amount of text, with billions of adjustable parameters, this simple objective produces systems that can answer questions, summarise, translate, write code and hold conversations.
+
+## How it is built
+
+1. **[Tokenization](/concepts/tokenization/)**: text is split into tokens (words or word pieces), each mapped to an [embedding](/concepts/embeddings/).
+2. **Architecture**: almost always a decoder-only [Transformer](/concepts/transformer/).
+3. **Pretraining**: [next-token prediction](/concepts/next-token-prediction/) on a very large text corpus. This is where most of the model's knowledge and abilities come from.
+4. **Post-training**: fine-tuning on examples of good behaviour and on human or AI preference judgements, for example with [RLHF](/concepts/rlhf/), to make the model follow instructions and behave helpfully and safely.
+5. **Inference**: generating text one token at a time, with settings such as temperature controlling randomness.
+
+## Why it matters
+
+[GPT-3](/events/gpt-3-2020/) (2020) showed that a large enough model could learn new tasks from examples in its prompt ([in-context learning](/concepts/in-context-learning/)). [ChatGPT](/events/chatgpt-release-2022/) (2022) made LLMs a mainstream technology. LLMs are the reasoning engine inside most [AI agents](/topics/agentic-ai/).
+
+## Limitations
+
+- **[Hallucination](/concepts/hallucination/)**: fluent but false statements.
+- **Knowledge cut-off**: no knowledge of events after training unless given tools or retrieval.
+- **Sensitivity to wording** of prompts, and inconsistent reasoning.
+- **Bias** inherited from training data.
+- **Opacity**: it is hard to know why a model produced an output.
+
+<Callout type="asof" date="2026-11">
+Frontier LLMs are trained with far more compute than GPT-3, accept images, audio and long documents as input, and are often trained to produce extended reasoning before answering. Both proprietary and open-weight models are widely used. Specific model names and rankings change quickly and are not tracked on this page.
+</Callout>
+
+## Common misconceptions
+
+- **"It looks things up."** A plain LLM generates from patterns in its parameters; it only consults sources if connected to search or retrieval tools.
+- **"It is just autocomplete, so it cannot do anything new."** Next-token prediction at scale yields abilities its designers did not program explicitly; how far this amounts to reasoning or understanding is actively debated.

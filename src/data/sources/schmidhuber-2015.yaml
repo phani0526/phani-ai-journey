@@ -1,0 +1,8 @@
+type: article
+title: "Deep Learning in Neural Networks: An Overview"
+authors: ["Jürgen Schmidhuber"]
+year: 2015
+publisher: "Neural Networks, vol. 61"
+url: https://arxiv.org/abs/1404.7828
+reliability: authoritative-secondary
+note: Detailed history of credit assignment in neural networks, including backpropagation's precursors.
