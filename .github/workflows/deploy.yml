@@ -28,9 +28,12 @@ jobs:
       # Validate every record, drafts included, and check links in a full preview build.
       - name: Validate content (drafts included)
         run: SHOW_DRAFTS=true npm run validate
-      # The deployed build renders published pages only.
+      # The deployed build. Until launch it runs in preview mode so drafts can be
+      # reviewed on the live site (with a banner). Remove PUBLIC_PREVIEW at launch.
       - name: Production build
         run: npm run validate
+        env:
+          PUBLIC_PREVIEW: 'true'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

@@ -120,6 +120,7 @@ export const CONCEPT_KINDS = [
   'protocol',
   'problem',
   'field',
+  'system',
 ] as const;
 
 export const EVENT_CATEGORIES = [

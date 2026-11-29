@@ -2,6 +2,9 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
 
 /**
  * GitHub Pages serves this repository at https://phani0526.github.io/phani-ai-journey/.
@@ -17,4 +20,9 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
   integrations: [mdx(), sitemap()],
+  // Maths is rendered to HTML at build time: no client-side JavaScript.
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex, [rehypeBaseLinks, { base }]],
+  },
 });

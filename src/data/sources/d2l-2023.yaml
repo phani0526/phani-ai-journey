@@ -1,0 +1,7 @@
+type: book
+title: "Dive into Deep Learning"
+authors: ["Aston Zhang", "Zachary C. Lipton", "Mu Li", "Alexander J. Smola"]
+year: 2023
+publisher: Cambridge University Press
+url: https://d2l.ai/
+reliability: authoritative-secondary
