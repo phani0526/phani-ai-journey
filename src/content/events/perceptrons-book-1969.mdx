@@ -1,0 +1,36 @@
+---
+title: "Minsky and Papert publish Perceptrons"
+summary: "Marvin Minsky and Seymour Papert's book Perceptrons proved limits on what single-layer perceptrons can compute. It is often blamed for a decline in neural network research, a reading historians dispute."
+date: {"start": "1969", "precision": "year"}
+category: "publication"
+eras: ["early-ai"]
+lanes: ["neural-networks"]
+people: [{"ref": "marvin-minsky", "role": "author"}, {"ref": "seymour-papert", "role": "author"}]
+organizations: [{"ref": "mit"}]
+keyIdeas: ["perceptron"]
+relations: [{"type": "responds_to", "target": "event/perceptron-1958"}]
+topics: ["deep-learning", "mind-and-brain"]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "medium", "volatility": "timeless", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "nilsson-2009"}, {"ref": "schmidhuber-2015"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What happened
+
+In 1969 Marvin Minsky and Seymour Papert of MIT published *Perceptrons: An Introduction to Computational Geometry*. Using careful mathematics, they showed that a single-layer perceptron cannot compute some simple functions. The best-known example is XOR (exclusive or), and more generally properties such as whether a figure is connected, which require looking at the whole input at once.[^nilsson]
+
+## Why it mattered
+
+The analysis was correct and important: it showed exactly what a single layer of adjustable weights can and cannot represent. Networks with hidden layers could overcome these limits, but in 1969 there was no practical method for training them.
+
+<Callout type="disputed">
+The book is often said to have "killed" neural network research for a decade. Funding and interest did fall, but historians point to several causes: the lack of a training method for multi-layer networks, the limited computers of the time, the death of Frank Rosenblatt in 1971, and the general enthusiasm for symbolic methods. How much weight to give the book itself remains debated.
+</Callout>
+
+## What followed
+
+Neural network research continued in smaller groups through the 1970s. The popularisation of [backpropagation](/events/backpropagation-popularised-1986/) in 1986 provided the missing training method for multi-layer networks, and an expanded edition of *Perceptrons* in 1988 added a response to the new work.[^schmidhuber]
+
+[^nilsson]: Nils J. Nilsson, *The Quest for Artificial Intelligence* (2009), ch. 4.
+[^schmidhuber]: J. Schmidhuber, "Deep Learning in Neural Networks: An Overview", *Neural Networks* 61 (2015).

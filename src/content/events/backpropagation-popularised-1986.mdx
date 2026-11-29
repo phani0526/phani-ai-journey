@@ -1,0 +1,34 @@
+---
+title: "Backpropagation makes multi-layer networks trainable"
+summary: "Rumelhart, Hinton and Williams showed in Nature that backpropagation lets neural networks with hidden layers learn useful internal representations, reviving neural network research."
+date: {"start": "1986-10", "precision": "month"}
+category: "publication"
+eras: ["expert-systems"]
+lanes: ["neural-networks"]
+people: [{"ref": "david-rumelhart", "role": "author"}, {"ref": "geoffrey-hinton", "role": "author"}, {"ref": "ronald-williams", "role": "author"}, {"ref": "paul-werbos", "role": "earlier work"}, {"ref": "seppo-linnainmaa", "role": "earlier work"}]
+organizations: [{"ref": "ucsd"}]
+papers: ["rumelhart-hinton-williams-1986"]
+keyIdeas: ["backpropagation", "connectionism"]
+relations: [{"type": "responds_to", "target": "event/perceptrons-book-1969"}]
+topics: ["deep-learning", "machine-learning"]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "timeless", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/rumelhart-hinton-williams-1986"}, {"ref": "schmidhuber-2015"}, {"ref": "goodfellow-2016"}]
+---
+import Callout from '../../components/Callout.astro';
+
+## What happened
+
+In October 1986 David Rumelhart, Geoffrey Hinton and Ronald Williams published "Learning Representations by Back-propagating Errors" in *Nature*.[^rhw] They showed that [backpropagation](/concepts/backpropagation/), which uses the chain rule of calculus to work out how much each connection weight contributed to an error, can train networks with hidden layers. Crucially, they showed the hidden units learned meaningful internal features that nobody had programmed. The same year, Rumelhart, McClelland and colleagues published *Parallel Distributed Processing*, which made "connectionism" a movement.
+
+## Why it mattered
+
+It answered the main objection raised in [*Perceptrons*](/events/perceptrons-book-1969/): multi-layer networks could now be trained. Backpropagation has been the core training algorithm of neural networks ever since, including the [deep learning](/topics/deep-learning/) models of the 2010s and 2020s.[^goodfellow]
+
+<Callout type="disputed">
+**Who invented backpropagation?** The 1986 paper popularised the method for neural networks, but it was not the first. Seppo Linnainmaa described reverse-mode automatic differentiation, the general technique, in 1970, and Paul Werbos proposed applying it to neural networks in the 1970s. Credit is still argued over; Jürgen Schmidhuber's 2015 survey traces the history in detail.[^schmidhuber]
+</Callout>
+
+[^rhw]: D. E. Rumelhart, G. E. Hinton and R. J. Williams, *Nature* 323 (1986), pp. 533–536.
+[^goodfellow]: Ian Goodfellow, Yoshua Bengio and Aaron Courville, *Deep Learning* (2016), section 6.5.
+[^schmidhuber]: J. Schmidhuber, "Deep Learning in Neural Networks: An Overview", *Neural Networks* 61 (2015), section 5.5.

@@ -1,0 +1,41 @@
+---
+title: "Attention"
+summary: "A neural network mechanism that lets a model weigh how relevant each part of its input is when producing each part of its output. The core building block of the Transformer."
+kind: "technique"
+primaryTopic: "deep-learning"
+topics: ["deep-learning", "nlp", "llms"]
+aliases: ["Attention mechanism", "Self-attention"]
+levels: ["beginner", "intermediate", "advanced"]
+introducedIn: "bahdanau-attention-2014"
+dependsOn: ["neural-network", "embeddings"]
+relations: [{"type": "enables", "target": "concept/transformer"}]
+depth: "standard"
+editorial: {"status": "draft", "confidence": "high", "volatility": "stable", "authors": ["phani"], "created": "2026-11-28"}
+sources: [{"ref": "paper/bahdanau-attention-2014"}, {"ref": "paper/attention-is-all-you-need-2017"}, {"ref": "d2l-2023"}]
+---
+import Depth from '../../components/Depth.astro';
+
+## What is it?
+
+When you translate a sentence, you do not hold the whole thing in your head as one blurred summary; you look back at the specific words you are translating. Attention gives a neural network the same ability. At each step it computes a score for how relevant each input element is, turns the scores into weights that sum to one, and takes a weighted average of the inputs.
+
+## Why it exists
+
+Early neural translation models (sequence-to-sequence, 2014) compressed the whole input sentence into a single fixed-size vector, which lost information for long sentences. In 2014 Bahdanau, Cho and [Bengio](/people/yoshua-bengio/) let the decoder look back at all encoder states and learn where to focus, which markedly improved translation of long sentences.[^b]
+
+## Self-attention
+
+In **self-attention**, a sequence attends to itself: every word computes how relevant every other word is to it. The [Transformer](/concepts/transformer/) (2017) built an entire architecture out of self-attention layers, which became the basis of [large language models](/concepts/large-language-model/).
+
+<Depth level="advanced" title="Queries, keys and values">
+
+Each element produces a query $q$, a key $k$ and a value $v$ by learned linear maps. The weight that element $i$ gives element $j$ is $\alpha_{ij} = \operatorname{softmax}_j(q_i \cdot k_j / \sqrt{d})$, and the output is $\sum_j \alpha_{ij} v_j$. In matrix form this is the scaled dot-product attention of the [Transformer](/concepts/transformer/). Its cost grows with the square of the sequence length.
+
+</Depth>
+
+## Common misconceptions
+
+- **Attention is not the same as human attention.** It is a weighted average with learned weights.
+- **Attention weights are not explanations.** They show information flow inside a layer, which is only loosely related to why a model produced an output.
+
+[^b]: D. Bahdanau, K. Cho and Y. Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate", arXiv:1409.0473 (2014).
