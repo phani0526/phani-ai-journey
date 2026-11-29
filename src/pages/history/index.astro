@@ -3,9 +3,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EraRibbon from '../../components/EraRibbon.astro';
 import { visible } from '../../lib/entities';
 import { url } from '../../lib/url';
-import { ERA_SPANS } from '../../data/vocab';
+import { ERA_SPANS, LANES } from '../../data/vocab';
+import { getCollection } from 'astro:content';
 import { formatRange } from '../../lib/format';
 
+const LANE_LABEL: Record<(typeof LANES)[number], string> = {
+  'symbolic-ai': 'Symbolic AI', 'neural-networks': 'Neural networks', 'statistical-ml': 'Statistical machine learning',
+  'reinforcement-learning': 'Reinforcement learning', nlp: 'Language', vision: 'Vision', hardware: 'Hardware and compute',
+  organizations: 'Institutions and industry', policy: 'Policy and society',
+};
+const topicTitles = new Map((await getCollection('topics')).map((tp) => [tp.id, tp.data.title]));
 const events = (await visible('events')).sort((a, b) => a.data.date.start.localeCompare(b.data.date.start));
 ---
 <BaseLayout title="History of AI" description="The history of artificial intelligence as overlapping eras and connected events.">
@@ -15,19 +22,65 @@ const events = (await visible('events')).sort((a, b) => a.data.date.start.locale
     <p class="lede">AI did not develop in a straight line. Approaches rose, fell out of favour and returned, often at the same time. The eras below are a map, not a verdict.</p>
   </header>
   <EraRibbon />
+  <form class="tl-filters" data-tl-filters aria-label="Filter the timeline" hidden>
+    <label>Thread
+      <select name="lane"><option value="">All threads</option>{LANES.filter((l) => events.some((e) => (e.data.lanes as string[]).includes(l))).map((l) => <option value={l}>{LANE_LABEL[l]}</option>)}</select>
+    </label>
+    <label>Area
+      <select name="topic"><option value="">All areas</option>{[...new Set(events.flatMap((e) => e.data.topics as string[]))].sort((a, b) => (topicTitles.get(a) ?? a).localeCompare(topicTitles.get(b) ?? b)).map((tp) => <option value={tp}>{topicTitles.get(tp) ?? tp}</option>)}</select>
+    </label>
+    <p class="tl-count" aria-live="polite" data-tl-count>{events.length} events</p>
+  </form>
   {Object.entries(ERA_SPANS).map(([id, era]) => {
     const inEra = events.filter((e) => (e.data.eras as string[]).includes(id));
     return (
       <section class="section era" id={`era-${id}`} style="margin-top: var(--s-7)">
         <div class="section-head"><h2>{era.label}</h2><p class="mono">{era.from}–{era.to ?? 'present'}</p></div>
         {inEra.length > 0
-          ? <ol class="timeline">{inEra.map((e) => <li><span class="when">{formatRange(e.data.date)}</span><a href={url(`/events/${e.id}/`)}>{e.data.title}</a></li>)}</ol>
+          ? <ol class="timeline">{inEra.map((e) => <li data-lanes={(e.data.lanes as string[]).join(' ')} data-topics={(e.data.topics as string[]).join(' ')}><span class="when">{formatRange(e.data.date)}</span><a href={url(`/events/${e.id}/`)}>{e.data.title}</a></li>)}</ol>
           : <p class="placeholder">Events for this era are being researched.</p>}
+        {inEra.length > 0 && <p class="placeholder tl-none" hidden>No events in this era match the filter.</p>}
       </section>
     );
   })}
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-tl-filters]');
+    if (form) {
+      form.hidden = false;
+      const count = form.querySelector('[data-tl-count]')!;
+      const params = new URLSearchParams(location.search);
+      for (const k of ['lane', 'topic']) { const v = params.get(k); const sel = form.elements.namedItem(k) as HTMLSelectElement; if (v && [...sel.options].some((o) => o.value === v)) sel.value = v; }
+      const apply = () => {
+        const lane = (form.elements.namedItem('lane') as HTMLSelectElement).value;
+        const topic = (form.elements.namedItem('topic') as HTMLSelectElement).value;
+        let shown = 0;
+        document.querySelectorAll<HTMLElement>('section.era').forEach((sec) => {
+          const items = sec.querySelectorAll<HTMLLIElement>('.timeline li');
+          let n = 0;
+          items.forEach((li) => {
+            const ok = (!lane || li.dataset.lanes!.split(' ').includes(lane)) && (!topic || li.dataset.topics!.split(' ').includes(topic));
+            li.hidden = !ok; if (ok) n++;
+          });
+          const none = sec.querySelector<HTMLElement>('.tl-none');
+          if (none) none.hidden = n > 0 || items.length === 0;
+          const list = sec.querySelector<HTMLElement>('.timeline'); if (list) list.hidden = n === 0;
+          shown += n;
+        });
+        count.textContent = `${shown} event${shown === 1 ? '' : 's'}`;
+        const q = new URLSearchParams(); if (lane) q.set('lane', lane); if (topic) q.set('topic', topic);
+        history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+      };
+      form.addEventListener('change', apply);
+      apply();
+    }
+  </script>
 </BaseLayout>
 <style>
+  .tl-filters { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: end; margin-top: var(--s-6); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+  .tl-filters[hidden] { display: none; }
+  .tl-filters label { display: grid; gap: var(--s-1); font: 500 var(--step--2) var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  .tl-filters select { font: 400 var(--step--1) var(--font-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--rule-strong); border-radius: var(--radius); padding: var(--s-2) var(--s-3); min-width: 14rem; max-width: 100%; text-transform: none; letter-spacing: 0; }
+  .tl-count { margin: 0 0 0 auto; font: 500 var(--step--1) var(--font-mono); color: var(--ink-3); }
   .mono { font-family: var(--font-mono); }
   .era { scroll-margin-top: 5rem; }
 </style>

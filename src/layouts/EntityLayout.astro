@@ -25,18 +25,19 @@ const family = area ? familyOf(area) : undefined;
 const due = reviewDue(ed);
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
-<BaseLayout title={data.title} description={data.summary} noindex={placeholder}>
+<BaseLayout title={data.title} description={data.summary} noindex={placeholder} searchable={!placeholder}>
   <div class="entity">
     <article>
       <header class="entity-head" data-family={family}>
-        <p class="eyebrow">
+        <p class="eyebrow" data-pagefind-ignore>
           {family && <span class="dot" aria-hidden="true" />}
           {t.types[COLLECTION_TO_TYPE[entry.collection]]}
           {data.depth === 'stub' && <span class="badge">short entry</span>}
           {!isPublic && <span class="badge badge-status">{ed.status}</span>}
         </p>
-        <h1>{data.title}</h1>
-        <EntityMeta entry={entry} />
+        <h1 data-pagefind-meta="title">{data.title}</h1>
+        <span hidden data-pagefind-ignore data-pagefind-filter="type">{t.types[COLLECTION_TO_TYPE[entry.collection]]}</span>
+        <div data-pagefind-ignore><EntityMeta entry={entry} /></div>
         {!placeholder && data.summary && <p class="lede">{data.summary}</p>}
       </header>
       {ed.status === 'needs-review' && <p class="callout callout-review">{t.underReview}</p>}
@@ -49,13 +50,13 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
           <SourceList sources={data.sources ?? []} />
         </>
       )}
-      <p class="review-line">
+      <p class="review-line" data-pagefind-ignore>
         {ed.lastReviewed ? `Last reviewed ${fmt(ed.lastReviewed)}` : 'Not yet reviewed'}
         {due && ` · next review due ${fmt(due)}`}
         {` · ${ed.volatility}`}
       </p>
     </article>
-    <div class="rail">
+    <div class="rail" data-pagefind-ignore>
       <Connections entityRef={refOf(entry)} />
     </div>
   </div>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+const base = url('/pagefind/');
+---
+<BaseLayout title="Search" description="Search every page of The World of AI.">
+  <header class="entity-head">
+    <p class="eyebrow">Search</p>
+    <h1>Search the guide</h1>
+    <p class="lede">People, events, papers, concepts, tools, areas and learning paths. Filter by type to narrow the results.</p>
+  </header>
+  <link rel="stylesheet" href={`${base}pagefind-ui.css`} />
+  <div id="search" data-base={base}></div>
+  <noscript><p class="placeholder">Search needs JavaScript. You can browse the <a href={url('/topics/')}>areas</a> or the <a href={url('/concepts/')}>concept directory</a> instead.</p></noscript>
+  <script is:inline define:vars={{ base }}>
+    const s = document.createElement('script');
+    s.src = `${base}pagefind-ui.js`;
+    s.onload = () => {
+      const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false, autofocus: true, openFilters: ['type'],
+        translations: { placeholder: 'Search people, ideas, papers, events…' } });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    };
+    s.onerror = () => { document.getElementById('search').innerHTML = '<p class="placeholder">The search index is built with the site and is not available in development mode.</p>'; };
+    document.head.appendChild(s);
+  </script>
+</BaseLayout>
+<style is:global>
+  #search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--rule-strong);
+    --pagefind-ui-tag: var(--surface-2);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: var(--radius);
+    --pagefind-ui-font: var(--font-ui);
+    margin-top: var(--s-6);
+    max-width: 52rem;
+  }
+  #search .pagefind-ui__result-link { color: var(--accent); }
+  #search .pagefind-ui__result-excerpt, #search .pagefind-ui__message { color: var(--ink-2); }
+  #search mark { background: color-mix(in srgb, var(--signal) 25%, transparent); color: inherit; }
+</style>
