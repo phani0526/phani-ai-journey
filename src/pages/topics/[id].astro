@@ -30,7 +30,8 @@ const tools = (await visible('tools')).filter(has);
 const related = (await Promise.all(d.related.map((r) => getEntry(r)))).filter(Boolean);
 const hasBody = Boolean(entry.body?.trim());
 ---
-<BaseLayout title={d.title} description={d.summary}>
+<BaseLayout title={d.title} description={d.summary} searchable>
+  <span hidden data-pagefind-ignore data-pagefind-filter="type">Area</span>
   <header class="entity-head" data-family={family}>
     <p class="eyebrow">
       <span class="dot" aria-hidden="true" />
